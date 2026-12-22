@@ -14,7 +14,7 @@ export function cartesiaConnector(fetchFn: typeof fetch = fetch): Connector {
     maxChunk: { size: 3000, measure: 'chars' },
     defaultLimits: { default: 20_000 },
     bucketFor: () => 'default',
-    cost: countChars, // asumsi 1 kredit = 1 karakter
+    cost: countChars, // assumes 1 credit = 1 character
     async listVoices(key, lang) {
       const voices: Voice[] = [];
       let after = '';

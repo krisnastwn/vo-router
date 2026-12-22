@@ -4,11 +4,11 @@ import { db, deps } from '@/lib/server';
 import { body, handler, mp3 } from '@/lib/session';
 
 const ERRORS = {
-  invalid_token: [401, 'Token API tidak valid'],
-  invalid_commercial: [400, 'commercial harus true atau false (boolean)'],
-  invalid_text: [400, 'Naskah kosong atau lebih dari 20.000 karakter'],
-  no_profile: [404, 'Profil suara tidak ditemukan'],
-  no_capacity: [429, 'Tidak ada platform yang kuotanya cukup'],
+  invalid_token: [401, 'Invalid API token'],
+  invalid_commercial: [400, 'commercial must be true or false (boolean)'],
+  invalid_text: [400, 'The script is empty or longer than 20,000 characters'],
+  no_profile: [404, 'Voice profile not found'],
+  no_capacity: [429, 'No platform has enough quota'],
 } as const;
 
 const fail = (code: keyof typeof ERRORS) =>

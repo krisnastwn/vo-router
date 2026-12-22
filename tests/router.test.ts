@@ -13,7 +13,7 @@ let userId: string;
 
 beforeEach(async () => {
   db = await testDb();
-  userId = await register(db, 'a@x.test', 'rahasia-123');
+  userId = await register(db, 'a@x.test', 'secret-123');
 });
 
 const account = (platform: Platform, limit: number, commercial = true) =>
@@ -26,10 +26,10 @@ const input = (text: string, over: Partial<RouteInput> = {}): RouteInput => ({
 });
 const conns = (cartesia = fakeConnector('cartesia'), google = fakeConnector('google')) =>
   ({ cartesia, google, elevenlabs: fakeConnector('elevenlabs') });
-// Dua potongan bila ukuran potongan 10.
-const two = 'Satu dua. Tiga lima.';
+// Two chunks when the chunk size is 10.
+const two = 'One two. Six nine.';
 
-it('melewati yang kurang dan memakai pasangan berikutnya', async () => {
+it('skips one without enough quota and uses the next', async () => {
   await account('cartesia', 1000);
   await account('google', 10_000);
   const r = await route(db, conns(), input('a'.repeat(1500)));
@@ -38,27 +38,27 @@ it('melewati yang kurang dan memakai pasangan berikutnya', async () => {
   expect(await used('cartesia')).toBe(0);
 });
 
-it('mode komersial melewati paket non-komersial; tanpa key dan suara berbayar juga dilewati', async () => {
+it('commercial mode skips non-commercial plans; missing keys and paid voices are skipped too', async () => {
   await account('cartesia', 1000, false);
   const r = await route(db, conns(), input('halo', { commercial: true }));
   expect(r.skips).toEqual([{ platform: 'cartesia', reason: 'non_commercial' }, { platform: 'google', reason: 'no_key' }]);
   await account('google', 1000);
-  const r2 = await route(db, conns(), input('halo', { candidates: [{ platform: 'google', voiceId: 'bayar' }] }));
+  const r2 = await route(db, conns(), input('halo', { candidates: [{ platform: 'google', voiceId: 'paid' }] }));
   expect(r2.skips).toEqual([{ platform: 'google', reason: 'unsupported_voice' }]);
 });
 
-it('gagal di potongan kedua mengulang seluruh naskah di platform berikutnya', async () => {
+it('a failure on chunk two repeats the whole script on the next platform', async () => {
   await account('cartesia', 1000);
   await account('google', 1000);
   const c = conns(fakeConnector('cartesia', { size: 10, failAt: 2 }), fakeConnector('google', { size: 10 }));
   const r = await route(db, c, input(two));
-  if (!r.ok) throw new Error('harus berhasil');
-  expect(r.chunks.map(String)).toEqual(['google:Satu dua.', 'google:Tiga lima.']);
-  expect(await used('cartesia')).toBe('Satu dua.'.length + 'Tiga lima.'.length);
+  if (!r.ok) throw new Error('should succeed');
+  expect(r.chunks.map(String)).toEqual(['google:One two.', 'google:Six nine.']);
+  expect(await used('cartesia')).toBe('One two.'.length + 'Six nine.'.length);
   expect(await used('google')).toBe(two.length);
 });
 
-it('auth menandai key ditolak dan tidak menagih', async () => {
+it('auth errors mark the key rejected and bill nothing', async () => {
   await account('cartesia', 1000);
   const c = conns(fakeConnector('cartesia', { failAt: 1, kind: 'auth' }));
   const r = await route(db, c, input('halo'));
@@ -68,13 +68,13 @@ it('auth menandai key ditolak dan tidak menagih', async () => {
   expect((await route(db, c, input('halo'))).skips[0].reason).toBe('key_rejected');
 });
 
-it('quota menghabiskan sisa', async () => {
+it('quota errors use up the rest', async () => {
   await account('cartesia', 1000);
   await route(db, conns(fakeConnector('cartesia', { failAt: 1, kind: 'quota' })), input('halo'));
   expect(await used('cartesia')).toBe(900);
 });
 
-it('suara yang sudah dihapus dilanjutkan ke pasangan', async () => {
+it('a deleted voice falls through to the next one', async () => {
   await account('cartesia', 1000);
   await account('google', 1000);
   const r = await route(db, conns(fakeConnector('cartesia', { failAt: 1, kind: 'voice' })), input('halo'));
@@ -82,7 +82,7 @@ it('suara yang sudah dihapus dilanjutkan ke pasangan', async () => {
   expect(await used('cartesia')).toBe(0);
 });
 
-it('tidak ada yang cukup: tidak ada panggilan synthesize', async () => {
+it('none has enough: synthesize is never called', async () => {
   await account('cartesia', 10);
   await account('google', 10);
   const c = conns();
@@ -92,7 +92,7 @@ it('tidak ada yang cukup: tidak ada panggilan synthesize', async () => {
   expect(await used('cartesia')).toBe(0);
 });
 
-it('preview tidak memesan kuota dan memakai pemakaian dari platform', async () => {
+it('preview reserves nothing and uses platform-reported usage', async () => {
   await account('cartesia', 1000);
   await account('google', 1000);
   const c = conns();

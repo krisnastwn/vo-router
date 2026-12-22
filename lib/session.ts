@@ -17,7 +17,7 @@ export function sessionToken(req: Request): string | undefined {
 export async function requireUser(req: Request): Promise<string> {
   const token = sessionToken(req);
   const userId = token ? await userFromSession(await db(), token) : null;
-  if (!userId) throw new HttpError(401, 'Silakan login dulu');
+  if (!userId) throw new HttpError(401, 'Please sign in first');
   return userId;
 }
 
@@ -31,21 +31,21 @@ function sameOrigin(req: Request): boolean {
   }
 }
 
-/** Membungkus route: menolak Origin asing dan menerjemahkan error menjadi JSON. */
+/** Wraps a route: rejects foreign Origins and turns errors into JSON. */
 export function handler<C = unknown>(fn: (req: Request, context: C) => Promise<Response>) {
   return async (req: Request, context: C): Promise<Response> => {
     try {
-      if (req.method !== 'GET' && !sameOrigin(req)) throw new HttpError(403, 'Origin tidak diizinkan');
+      if (req.method !== 'GET' && !sameOrigin(req)) throw new HttpError(403, 'Origin not allowed');
       return await fn(req, context);
     } catch (error) {
       if (error instanceof HttpError) return Response.json({ error: error.message }, { status: error.status });
       if (error instanceof ProviderError) return Response.json({ error: error.message }, { status: 502 });
-      // Pesan validasi dari lib/ ditulis untuk pengguna; error sistem membawa properti code.
+      // Validation messages from lib/ are written for users; system errors carry a code property.
       if (error instanceof Error && error.constructor === Error && !('code' in error)) {
         return Response.json({ error: error.message }, { status: 400 });
       }
       console.error(error);
-      return Response.json({ error: 'Terjadi kesalahan di server' }, { status: 500 });
+      return Response.json({ error: 'Server error' }, { status: 500 });
     }
   };
 }
@@ -55,13 +55,13 @@ export async function body<T = Record<string, any>>(req: Request): Promise<T> {
     const data = await req.json();
     if (data && typeof data === 'object') return data as T;
   } catch {}
-  throw new HttpError(400, 'Isi permintaan harus JSON');
+  throw new HttpError(400, 'Request body must be JSON');
 }
 
-/** Flag opsional: hanya boolean; "true" sebagai teks ditolak agar tidak diam-diam dianggap false. */
+/** Optional flag: booleans only; the string "true" is rejected rather than silently read as false. */
 export function flag(value: unknown): boolean {
   if (value === undefined) return false;
-  if (typeof value !== 'boolean') throw new HttpError(400, 'commercial harus true atau false (boolean)');
+  if (typeof value !== 'boolean') throw new HttpError(400, 'commercial must be true or false (boolean)');
   return value;
 }
 

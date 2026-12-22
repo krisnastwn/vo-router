@@ -9,12 +9,12 @@ export const POST = handler(async (req) => {
   const userId = await requireUser(req);
   const { platform, voiceId, lang } = await body(req);
   if (!PLATFORMS.includes(platform) || typeof voiceId !== 'string' || (lang !== 'id' && lang !== 'en')) {
-    throw new HttpError(400, 'Parameter tidak valid');
+    throw new HttpError(400, 'Invalid parameters');
   }
   const { conns, join } = deps();
   const result = await route(await db(), conns, {
     userId, text: SENTENCE[lang as 'id' | 'en'], lang, candidates: [{ platform, voiceId }], commercial: false, now: new Date(),
   });
-  if (!result.ok) throw new HttpError(409, 'Contoh gagal dibuat: cek key dan sisa kuota platform ini');
+  if (!result.ok) throw new HttpError(409, 'Could not create a sample: check the key and remaining quota for this platform');
   return mp3(await join(result.chunks));
 });

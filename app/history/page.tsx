@@ -11,20 +11,20 @@ export default function History() {
 
   return (
     <>
-      <h1>Riwayat</h1>
-      <p className="muted">File audio disimpan 7 hari.</p>
-      {items?.length === 0 && <p>Belum ada VO.</p>}
+      <h1>History</h1>
+      <p className="muted">Audio files are kept for 7 days.</p>
+      {items?.length === 0 && <p>No voice-overs yet.</p>}
       <ul>
         {items?.map((item) => (
           <li className="card" key={item.id}>
-            <strong>{NAMES[item.platform]}</strong> <span className="muted">{number(item.units)} karakter · {new Date(item.createdAt).toLocaleString('id-ID')}</span>
-            {item.skips.map((s) => <div key={s.platform} className="muted">Dilewati — {describeSkip(s)}</div>)}
+            <strong>{NAMES[item.platform]}</strong> <span className="muted">{number(item.units)} characters · {new Date(item.createdAt).toLocaleString('en-US')}</span>
+            {item.skips.map((s) => <div key={s.platform} className="muted">Skipped — {describeSkip(s)}</div>)}
             {item.hasAudio ? (
               <>
                 <audio controls preload="none" src={`/api/audio/${item.id}`} />
-                <a href={`/api/audio/${item.id}`} download="vo.mp3">Unduh MP3</a>
+                <a href={`/api/audio/${item.id}`} download="vo.mp3">Download MP3</a>
               </>
-            ) : <div className="muted">Audio sudah dihapus.</div>}
+            ) : <div className="muted">Audio has been deleted.</div>}
           </li>
         ))}
       </ul>

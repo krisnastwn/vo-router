@@ -11,14 +11,14 @@ export function periodStart(now: Date, resetDay: number): string {
   return new Date(Date.UTC(now.getUTCFullYear(), month, resetDay)).toISOString().slice(0, 10);
 }
 
-/** Jatah gratis Google mengikuti bulan kalender (waktu Pasifik); platform lain mengikuti tanggal reset pengguna. */
+/** Google's free quota follows the calendar month (Pacific time); other platforms follow the user's reset day. */
 export function periodFor(platform: Platform, now: Date, resetDay: number): string {
   if (platform !== 'google') return periodStart(now, resetDay);
   const pacific = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit' }).format(now);
   return `${pacific.slice(0, 7)}-01`;
 }
 
-/** Saat tanggal reset diganti, pemakaian periode berjalan ikut pindah ke periode yang baru. */
+/** When the reset day changes, the current period's usage moves to the new period. */
 export async function carryUsage(db: Db, userId: string, platform: Platform, from: string, to: string): Promise<void> {
   if (from === to) return;
   await db.query(

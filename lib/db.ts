@@ -14,7 +14,7 @@ export async function migrate(db: Db): Promise<void> {
 let pool: Db | undefined;
 
 export function getDb(): Db {
-  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL belum diisi');
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
   pool ??= new pg.Pool({ connectionString: process.env.DATABASE_URL }) as unknown as Db;
   return pool;
 }

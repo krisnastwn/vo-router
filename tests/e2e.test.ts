@@ -2,10 +2,10 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// Jalankan: npm run build && E2E=1 npx vitest run
+// Run: npm run build && E2E=1 npx vitest run
 const BASE = 'http://localhost:3123';
 
-describe.runIf(process.env.E2E === '1')('alur web', () => {
+describe.runIf(process.env.E2E === '1')('web flow', () => {
   let server: ChildProcess;
   let browser: any;
 
@@ -27,7 +27,7 @@ describe.runIf(process.env.E2E === '1')('alur web', () => {
     if (server?.pid) process.kill(-server.pid);
   });
 
-  it('daftar, simpan key, buat profil, generate, putar', async () => {
+  it('sign up, save keys, create a profile, generate, play', async () => {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 2 });
     const errors: string[] = [];
     page.on('pageerror', (e: Error) => errors.push(e.message));
@@ -38,32 +38,32 @@ describe.runIf(process.env.E2E === '1')('alur web', () => {
     await page.waitForURL(`${BASE}/login`);
     await shot('1-login');
     await page.getByLabel('Email').fill('a@x.test');
-    await page.getByLabel('Password').fill('rahasia-123');
-    await page.getByRole('button', { name: 'Daftar' }).click();
+    await page.getByLabel('Password').fill('secret-123');
+    await page.getByRole('button', { name: 'Sign up' }).click();
     await page.waitForURL(`${BASE}/`);
 
     await page.goto(`${BASE}/platforms`);
     for (const platform of ['google', 'cartesia']) {
       const card = page.getByTestId(`platform-${platform}`);
       await card.getByLabel('API key').fill(`SECRET-${platform}`);
-      await card.getByRole('button', { name: 'Simpan' }).click();
-      await card.getByText('Tersimpan.').waitFor();
+      await card.getByRole('button', { name: 'Save', exact: true }).click();
+      await card.getByText('Saved.').waitFor();
     }
     const listed = await page.evaluate(() => fetch('/api/platforms').then((r) => r.text()));
     expect(listed).not.toContain('SECRET-');
-    await shot('2-platform');
+    await shot('2-platforms');
 
     await page.goto(`${BASE}/profiles`);
-    await page.getByLabel('Nama profil').fill('Narator');
-    await page.getByRole('button', { name: 'Tambah suara' }).click();
-    await page.getByLabel('Suara 1').selectOption({ index: 1 });
-    await page.getByRole('button', { name: 'Simpan profil' }).click();
-    await page.getByRole('listitem').filter({ hasText: 'Narator' }).waitFor();
-    await shot('3-profil');
+    await page.getByLabel('Profile name').fill('Narrator');
+    await page.getByRole('button', { name: 'Add voice' }).click();
+    await page.getByLabel('Voice 1').selectOption({ index: 1 });
+    await page.getByRole('button', { name: 'Save profile' }).click();
+    await page.getByRole('listitem').filter({ hasText: 'Narrator' }).waitFor();
+    await shot('3-profiles');
 
     await page.goto(`${BASE}/`);
-    await page.getByLabel('Naskah').fill('Halo, ini percobaan suara.');
-    await page.getByText(/26 karakter.*akan pakai: Google/).waitFor();
+    await page.getByLabel('Script').fill('Hello, this is a voice test.');
+    await page.getByText(/28 characters.*will use Google/).waitFor();
     await page.getByRole('button', { name: 'Generate' }).click();
     const player = page.locator('audio');
     await player.waitFor();
@@ -72,13 +72,13 @@ describe.runIf(process.env.E2E === '1')('alur web', () => {
 
     await page.goto(`${BASE}/history`);
     await page.locator('audio').first().waitFor();
-    await shot('5-riwayat');
+    await shot('5-history');
     expect(errors).toEqual([]);
 
     const foreign = await fetch(`${BASE}/api/auth`, {
       method: 'POST',
-      headers: { Origin: 'https://jahat.example', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'register', email: 'z@x.test', password: 'rahasia-123' }),
+      headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'register', email: 'z@x.test', password: 'secret-123' }),
     });
     expect(foreign.status).toBe(403);
     expect((await fetch(`${BASE}/api/platforms`)).status).toBe(401);

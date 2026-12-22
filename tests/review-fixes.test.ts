@@ -21,10 +21,10 @@ beforeEach(async () => {
   db = await testDb();
   (globalThis as any).voDb = Promise.resolve(db);
   vi.stubEnv('FAKE_PROVIDERS', '1');
-  userId = await register(db, 'a@x.test', 'rahasia-123');
+  userId = await register(db, 'a@x.test', 'secret-123');
 });
 
-it('C1: kuota Google mengikuti bulan kalender waktu Pasifik, bukan tanggal reset', async () => {
+it('Google quota follows the Pacific calendar month, not the reset day', async () => {
   expect(periodFor('google', now, 15)).toBe('2026-12-01');
   expect(periodFor('google', new Date('2027-01-01T03:00:00Z'), 1)).toBe('2026-12-01');
   expect(periodFor('google', new Date('2027-01-01T09:00:00Z'), 1)).toBe('2027-01-01');
@@ -33,7 +33,7 @@ it('C1: kuota Google mengikuti bulan kalender waktu Pasifik, bukan tanggal reset
   expect((await getAccount(db, userId, 'google'))!.resetDay).toBe(1);
 });
 
-it('C1: mengganti tanggal reset tidak menghapus pemakaian', async () => {
+it('changing the reset day keeps usage', async () => {
   await saveAccount(db, userId, 'cartesia', { ...base, resetDay: 1 }, now);
   const key = (day: number) => ({ userId, platform: 'cartesia' as const, bucket: 'default', periodStart: periodFor('cartesia', now, day) });
   await reserve(db, key(1), 900, 900);
@@ -48,9 +48,9 @@ const connectorsWith = (fetchFn: typeof fetch) =>
     [elevenLabsConnector(fetchFn), 'v'],
   ] as const;
 
-it('I1: koneksi putus saat membaca balasan menjadi ProviderError', async () => {
+it('a connection lost while reading becomes a ProviderError', async () => {
   const broken = (async () =>
-    new Response(new ReadableStream({ start: (c) => c.error(new Error('putus')) }))) as unknown as typeof fetch;
+    new Response(new ReadableStream({ start: (c) => c.error(new Error('cut')) }))) as unknown as typeof fetch;
   for (const [connector, voiceId] of connectorsWith(broken)) {
     const err = await connector.synthesize('k', { text: 'a', voiceId, lang: 'id' }).catch((e) => e);
     expect(err.name).toBe('ProviderError');
@@ -58,14 +58,14 @@ it('I1: koneksi putus saat membaca balasan menjadi ProviderError', async () => {
   }
 });
 
-it('I3: 429 Google tentang kuota per menit tidak dianggap kuota bulanan habis', async () => {
+it('a Google per-minute 429 does not exhaust the monthly quota', async () => {
   const limited = (async () =>
     new Response('Quota exceeded for quota metric requests per minute', { status: 429 })) as unknown as typeof fetch;
   const err = await googleConnector(limited).synthesize('k', { text: 'a', voiceId: 'id-ID-Wavenet-A', lang: 'id' }).catch((e) => e);
   expect(err.kind).toBe('rate');
 });
 
-it('I2: commercial yang bukan boolean ditolak', async () => {
+it('rejects a non-boolean commercial flag', async () => {
   const token = await createApiToken(db, userId);
   const res = await speech(
     new Request('http://x/v1/audio/speech', {
@@ -79,43 +79,43 @@ it('I2: commercial yang bukan boolean ditolak', async () => {
 const post = (url: string, body: unknown, headers: Record<string, string> = {}) =>
   new Request(url, { method: 'POST', headers, body: JSON.stringify(body) });
 
-it('I4: percobaan login salah yang berulang dibatasi', async () => {
+it('limits repeated failed logins', async () => {
   const attempt = (password: string) => authRoute(post('http://x/api/auth', { action: 'login', email: 'a@x.test', password }), {});
-  for (let i = 0; i < 10; i++) expect((await attempt('salah-sekali')).status).toBe(401);
-  expect((await attempt('salah-sekali')).status).toBe(429);
-  expect((await attempt('rahasia-123')).status).toBe(429);
+  for (let i = 0; i < 10; i++) expect((await attempt('very-wrong')).status).toBe(401);
+  expect((await attempt('very-wrong')).status).toBe(429);
+  expect((await attempt('secret-123')).status).toBe(429);
 });
 
-it('I4: login berhasil tidak dihitung, pendaftaran per IP dibatasi, password terlalu panjang ditolak', async () => {
+it('successful logins are not counted, sign-ups are limited per IP, long passwords are rejected', async () => {
   for (let i = 0; i < 12; i++) {
-    expect((await authRoute(post('http://x/api/auth', { action: 'login', email: 'a@x.test', password: 'rahasia-123' }), {})).status).toBe(200);
+    expect((await authRoute(post('http://x/api/auth', { action: 'login', email: 'a@x.test', password: 'secret-123' }), {})).status).toBe(200);
   }
   let last = 200;
   for (let i = 0; i < 31; i++) {
-    last = (await authRoute(post('http://x/api/auth', { action: 'register', email: `u${i}@x.test`, password: 'rahasia-123' }, { 'X-Forwarded-For': '203.0.113.9' }), {})).status;
+    last = (await authRoute(post('http://x/api/auth', { action: 'register', email: `u${i}@x.test`, password: 'secret-123' }, { 'X-Forwarded-For': '203.0.113.9' }), {})).status;
   }
   expect(last).toBe(429);
-  await expect(register(db, 'z@x.test', 'a'.repeat(201))).rejects.toThrow('maksimal');
+  await expect(register(db, 'z@x.test', 'a'.repeat(201))).rejects.toThrow('at most');
 });
 
-it('I5: key bisa dihapus tanpa menghapus catatan pemakaian', async () => {
+it('a key can be deleted without deleting usage', async () => {
   await saveAccount(db, userId, 'cartesia', { ...base, resetDay: 1 }, now);
   const key = { userId, platform: 'cartesia' as const, bucket: 'default', periodStart: '2026-12-01' };
   await reserve(db, key, 100, 900);
-  const session = await login(db, 'a@x.test', 'rahasia-123');
+  const session = await login(db, 'a@x.test', 'secret-123');
   const res = await deleteKey(new Request('http://x/api/platforms?platform=cartesia', { method: 'DELETE', headers: { cookie: `vo_session=${session}` } }), {});
   expect(res.status).toBe(200);
   expect(await getAccount(db, userId, 'cartesia')).toBeNull();
   expect(await getUsed(db, key)).toBe(100);
 });
 
-it('I6: error generate berupa kalimat yang bisa dibaca', async () => {
-  const session = await login(db, 'a@x.test', 'rahasia-123');
+it('generate errors are readable sentences', async () => {
+  const session = await login(db, 'a@x.test', 'secret-123');
   const res = await generateRoute(post('http://x/api/generate', { profileId: 'x', text: ' ' }, { cookie: `vo_session=${session}` }), {});
-  expect((await res.json()).message).toContain('Naskah kosong');
+  expect((await res.json()).message).toContain('The script is empty');
 });
 
-it('semua tabel memakai row level security (Supabase membuka skema public lewat REST)', async () => {
+it('every table has row level security (Supabase exposes the public schema over REST)', async () => {
   const { rows } = await db.query("SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND NOT relrowsecurity");
   expect(rows).toEqual([]);
 });

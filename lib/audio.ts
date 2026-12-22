@@ -6,9 +6,9 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** Menggabungkan potongan audio dan menyeragamkan volumenya. Butuh ffmpeg di server. */
+/** Joins audio chunks and normalizes their loudness. Requires ffmpeg on the server. */
 export async function joinAndNormalize(chunks: Buffer[]): Promise<Buffer> {
-  if (!chunks.length) throw new Error('Tidak ada audio untuk digabung');
+  if (!chunks.length) throw new Error('No audio to join');
   const dir = await mkdtemp(join(tmpdir(), 'vo-'));
   try {
     const inputs: string[] = [];

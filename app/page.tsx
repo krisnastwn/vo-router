@@ -53,41 +53,41 @@ export default function Generate() {
 
   return (
     <>
-      <h1>Generate VO</h1>
+      <h1>Generate a voice-over</h1>
       <section className="card">
         <label>
-          Profil
+          Profile
           <select value={profileId} onChange={(e) => setProfileId(e.target.value)}>
             {profiles?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
-        {profiles?.length === 0 && <p className="muted">Belum ada profil. Isi <a href="/platforms">API key</a>, lalu buat <a href="/profiles">profil suara</a>.</p>}
+        {profiles?.length === 0 && <p className="muted">No profiles yet. Add an <a href="/platforms">API key</a>, then create a <a href="/profiles">voice profile</a>.</p>}
         <label className="inline">
           <input type="checkbox" checked={commercial} onChange={(e) => setCommercial(e.target.checked)} />
-          Untuk komersial
+          For commercial use
         </label>
-        <label>Naskah<textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <label>Script<textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} /></label>
         {plan && (
           <p className={plan.chosen ? '' : 'error'}>
-            {number(plan.units)} karakter →{' '}
-            {plan.chosen ? `akan pakai: ${NAMES[plan.chosen.platform]} (sisa ${number(plan.remaining ?? 0)})` : 'tidak ada platform yang cukup'}
+            {number(plan.units)} characters →{' '}
+            {plan.chosen ? `will use ${NAMES[plan.chosen.platform]} (remaining ${number(plan.remaining ?? 0)})` : 'no platform has enough quota'}
           </p>
         )}
         {plan?.skips.map((s) => <div key={s.platform} className="muted">{describeSkip(s)}</div>)}
-        <button disabled={busy || !profileId || !text.trim()} onClick={generate}>{busy ? 'Memproses…' : 'Generate'}</button>
+        <button disabled={busy || !profileId || !text.trim()} onClick={generate}>{busy ? 'Processing…' : 'Generate'}</button>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
       {result?.ok && (
         <section className="card">
-          <h2>Selesai dengan {NAMES[result.platform!]}</h2>
-          {result.skips?.map((s) => <div key={s.platform} className="muted">Dilewati — {describeSkip(s)}</div>)}
+          <h2>Done with {NAMES[result.platform!]}</h2>
+          {result.skips?.map((s) => <div key={s.platform} className="muted">Skipped — {describeSkip(s)}</div>)}
           <audio controls src={`/api/audio/${result.id}`} />
-          <a href={`/api/audio/${result.id}`} download="vo.mp3">Unduh MP3</a>
+          <a href={`/api/audio/${result.id}`} download="vo.mp3">Download MP3</a>
         </section>
       )}
       {result && !result.ok && (
         <section className="card">
-          <p className="error">Tidak digenerate: tidak ada platform yang bisa memproses {number(result.units ?? 0)} karakter.</p>
+          <p className="error">Not generated: no platform can process {number(result.units ?? 0)} characters.</p>
           {result.skips?.map((s) => <div key={s.platform}>{describeSkip(s)}</div>)}
         </section>
       )}

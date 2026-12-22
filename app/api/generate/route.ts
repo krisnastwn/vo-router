@@ -8,9 +8,9 @@ export const POST = handler(async (req) => {
   const result = await runGeneration(await db(), deps(), userId, { profileId: String(profileId), text, commercial: flag(commercial) });
   const status = result.ok ? 200 : { invalid_text: 400, no_profile: 404, no_capacity: 429 }[result.error];
   const message = result.ok ? undefined : {
-    invalid_text: 'Naskah kosong atau lebih dari 20.000 karakter',
-    no_profile: 'Profil suara tidak ditemukan',
-    no_capacity: 'Tidak ada platform yang kuotanya cukup',
+    invalid_text: 'The script is empty or longer than 20,000 characters',
+    no_profile: 'Voice profile not found',
+    no_capacity: 'No platform has enough quota',
   }[result.error];
   return Response.json({ ...result, message }, { status });
 });

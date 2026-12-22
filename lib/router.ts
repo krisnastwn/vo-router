@@ -76,7 +76,7 @@ export async function route(db: Db, conns: Connectors, input: RouteInput): Promi
         await release(db, key, units - billed);
         throw error;
       }
-      // Potongan yang gagal hanya dianggap tertagih bila sebabnya tidak jelas.
+      // A failed chunk counts as billed only when the cause is unclear.
       if (error.kind === 'other') billed += connector.cost(current);
       await release(db, key, units - billed);
       if (error.kind === 'auth') await setKeyStatus(db, input.userId, candidate.platform, 'rejected');

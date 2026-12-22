@@ -1,120 +1,109 @@
-# Desain: VO Router (satu pintu untuk text-to-speech gratis)
+# Design: VO Router (one door to free text-to-speech)
 
-Status: menunggu persetujuan. Tanggal: 2026-12-22.
+Status: approved. Date: 2026-12-22.
 
-## Tujuan
+## Goal
 
-Membuat VO bahasa Indonesia dan Inggris tanpa membayar langganan, dengan memakai
-kuota gratis beberapa platform. Sistem menghitung kebutuhan sebelum generate, dan
-pindah platform secara otomatis kalau kuota tidak cukup. Dipakai pemilik dan orang lain.
+Make Indonesian and English voice-overs without paying for a subscription, using the free
+quotas of several platforms. The system works out what is needed before generating, and
+switches platform automatically when the quota is too low. Used by the owner and others.
 
-## Sasaran
+## Objectives
 
-- Pengguna melihat jumlah karakter, platform yang akan dipakai, dan sisa kuota sebelum generate.
-- Pergantian platform otomatis, tetapi hanya ke suara pasangan yang sudah dipilih pengguna.
-- Satu VO selalu memakai satu platform dan satu suara.
-- Pengguna tidak tertagih tanpa sadar.
+- Before generating, the user sees the character count, the platform that will be used and the remaining quota.
+- Platform switching is automatic, but only to the paired voice the user chose.
+- One voice-over always uses one platform and one voice.
+- Users are never billed without knowing it.
 
-## Bukan sasaran (versi pertama)
+## Non-goals (first version)
 
-- Kloning suara, editor SSML, pembayaran atau penjualan paket.
-- Suara yang identik antar platform (tidak bisa dicapai).
-- Banyak akun per platform untuk melipatgandakan kuota gratis. Satu key per platform per pengguna.
+- Voice cloning, SSML editor, payments or selling plans.
+- Identical voices across platforms (not achievable).
+- Several accounts per platform to multiply free quota. One key per platform per user.
 
-## Dianggap gagal kalau
+## It has failed if
 
-- Muncul tagihan karena sistem melewati kuota gratis.
-- VO bertanda "komersial" dibuat dengan paket non-komersial.
-- Suara berganti di tengah satu VO.
+- The system goes past a free quota and causes a bill.
+- A voice-over marked "commercial" is made on a non-commercial plan.
+- The voice changes in the middle of a voice-over.
 
-## Pendekatan yang dipertimbangkan
+## Approaches considered
 
-| Pendekatan | Untung | Rugi |
+| Approach | For | Against |
 |---|---|---|
-| A. Key pemilik dipakai bersama | Paling mudah bagi pengguna | Kuota cepat habis, risiko tagihan dan penyalahgunaan di pemilik, bisa melanggar syarat paket gratis |
-| **B. Tiap pengguna memakai key sendiri** | Kapasitas bertambah seiring pengguna, biaya pemilik kecil | Pengguna harus mendaftar sendiri ke platform |
-| C. Gabungan | Mudah dicoba | Paling banyak dibangun, risiko A tetap ada |
+| A. Everyone shares the owner's keys | Easiest for users | Quota runs out fast, billing and abuse risk falls on the owner, may break free-plan terms |
+| **B. Each user brings their own keys** | Capacity grows with users, low cost for the owner | Users must sign up to each platform |
+| C. Hybrid | Easy to try | Most to build, keeps the risks of A |
 
-Dipakai: **B**. Ini usulan Claude dan belum dikonfirmasi pemilik.
+Chosen: **B**.
 
-## Cara pakai
+## Use
 
-1. Daftar dan login.
-2. Halaman **Platform**: masukkan API key, lihat panduan singkat cara mendapatkannya,
-   atur batas kuota, tanggal reset, dan jenis paket (gratis non-komersial atau boleh komersial).
-3. Halaman **Profil suara**: beri nama (mis. "Narator Wanita"), pilih bahasa, lalu pilih
-   satu suara per platform setelah mendengar contoh. Urutan baris adalah urutan prioritas.
-4. Halaman **Generate**:
+1. Sign up and sign in.
+2. **Platforms** page: enter API keys, read a short guide for getting them, set the quota limit, reset day and plan type (free non-commercial, or commercial allowed).
+3. **Voice profiles** page: name it (e.g. "Female narrator"), pick a language, then one voice per platform after hearing samples. Row order is priority order.
+4. **Generate** page:
 
 ```
-Profil: [Narator Wanita v]     [ ] Untuk komersial
-Naskah: [..........................................]
-2.350 karakter  →  akan pakai: Google (sisa 940.000)
-[Generate]  →  putar / unduh MP3
+Profile: [Female narrator v]     [ ] For commercial use
+Script: [..........................................]
+2,350 characters  →  will use: Google (remaining 940,000)
+[Generate]  →  play / download MP3
 ```
 
-5. Halaman **Riwayat**: hasil, platform yang dipakai, karakter terpakai, dan alasan
-   kalau ada platform yang dilewati.
+5. **History** page: results, platform used, characters used, and why any platform was skipped.
 
-## Aturan routing
+## Routing rules
 
-Untuk tiap platform di profil, sesuai urutan, lewati kalau:
+For each platform in the profile, in order, skip it when:
 
-- key belum diisi atau ditolak,
-- "Untuk komersial" dicentang tetapi paketnya non-komersial,
-- sisa kuota lebih kecil daripada kebutuhan seluruh naskah.
+- the key is missing or rejected,
+- "For commercial use" is ticked but the plan is non-commercial,
+- the remaining quota is smaller than the whole script needs.
 
-Platform pertama yang lolos dipakai, tanpa bertanya. Hasilnya menyebutkan platform
-yang dipakai dan alasan pergantian. Kalau tidak ada yang cukup, tidak ada yang
-digenerate, dan sistem menunjukkan kekurangannya per platform. Naskah tidak dibagi
-ke beberapa platform.
+The first platform that passes is used without asking. The result names the platform used and
+why it switched. If none has enough, nothing is generated and the shortfall is shown per
+platform. A script is never split across platforms.
 
-Kalau platform gagal di tengah proses, seluruh VO diulang di platform berikutnya.
-Karakter yang sudah terkirim tetap dicatat terpakai.
+If a platform fails midway, the whole voice-over is redone on the next one.
+Characters already sent are still counted as used.
 
-## Hitungan kuota
+## Quota counting
 
-- Dicatat sendiri per pengguna, per platform, per periode.
-- Kalau platform menyediakan data pemakaian, angka itu dipakai untuk menyamakan catatan.
-- Batas aman bawaan 90% dari kuota yang diisi pengguna.
-- Kuota dipesan sebelum generate, supaya dua permintaan bersamaan tidak memakai sisa yang sama.
-- Tiap konektor menghitung sendiri cara platformnya menghitung karakter atau kredit.
-- Kredit sekali pakai (Deepgram) tidak di-reset.
+- Tracked by the app per user, per platform, per period.
+- When a platform reports usage, that figure is used to correct the record.
+- Default safety limit is 90% of the quota the user entered.
+- Quota is reserved before generating, so two concurrent requests cannot use the same remainder.
+- Each connector counts characters or credits the way its platform does.
+- One-off credit (Deepgram) does not reset.
 
-Catatan lokal tidak tahu pemakaian di luar sistem ini. Pengguna diberi tahu hal itu,
-dan untuk platform yang bisa menagih (Google) dianjurkan memasang peringatan anggaran.
+The local record does not know about usage outside this app. Users are told so, and for
+platforms that can bill (Google) are advised to set a budget alert.
 
-## Konektor dan tahapan
+## Connectors and phases
 
-| Tahap | Platform | Bahasa |
+| Phase | Platforms | Languages |
 |---|---|---|
 | 1 | Google Cloud TTS, Cartesia, ElevenLabs | ID, EN |
-| 2 | Azure (ID, EN), Deepgram (EN saja) | |
-| 3 | Gemini, Fish Audio (dukungan Indonesia belum pasti) | |
+| 2 | Azure (ID, EN), Deepgram (EN only) | |
+| 3 | Gemini, Fish Audio (Indonesian support unconfirmed) | |
 
-Angka kuota bawaan harus dicek ulang di halaman resmi saat konektor dibuat. Sejauh ini
-hanya harga Google yang sudah dicek di halaman resmi.
+Default quota numbers must be checked against official pages. So far only Google's pricing
+has been checked on its official page.
 
-Setiap konektor punya kemampuan yang sama: daftar suara, hitung biaya, generate,
-dan (kalau ada) baca pemakaian. Menambah platform berarti menambah satu konektor.
+Every connector offers the same abilities: list voices, count cost, generate, and (where
+available) read usage. Adding a platform means adding one connector.
 
-## Hal teknis
+## Technical
 
-- Web dengan Next.js dan Postgres/Supabase (login, data, file). Pilihan hosting terbuka.
-- API key pengguna disimpan terenkripsi, hanya dipakai di server, tidak pernah dikirim
-  kembali ke browser, dan tidak masuk log.
-- Naskah panjang dipotong sesuai batas per request platform (di platform yang sama),
-  lalu digabung.
-- Keluaran MP3 dengan volume yang diseragamkan.
-- File hasil disimpan 7 hari.
-- API bergaya OpenAI (`/v1/audio/speech`) dengan token per pengguna, memakai aturan routing yang sama.
+- Web app with Next.js and Postgres/Supabase. Hosting is open.
+- User API keys are stored encrypted, used only on the server, never sent back to the browser and never logged.
+- Long scripts are split to each platform's per-request limit (on the same platform), then joined.
+- MP3 output with normalized loudness.
+- Results are kept for 7 days.
+- OpenAI-style API (`/v1/audio/speech`) with a per-user token, using the same routing rules.
 
-## Cara memastikan berjalan
+## Verification
 
-- Aturan routing dan hitungan kuota diuji otomatis dengan konektor tiruan, termasuk
-  permintaan bersamaan dan kegagalan di tengah proses.
-- Tiap konektor diuji sekali dengan key asli.
-
-## Diserahkan ke pembuat
-
-Struktur tabel, tampilan, cara enkripsi, dan pustaka audio.
+- Routing and quota rules are tested with fake connectors, including concurrent requests and mid-way failures.
+- Each connector is tested once with a real key.

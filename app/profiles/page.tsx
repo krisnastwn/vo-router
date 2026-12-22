@@ -53,7 +53,7 @@ export default function Profiles() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...candidate, lang: form.lang }),
     });
-    if (!res.ok) return setNote((await res.json().catch(() => ({}))).error ?? 'Contoh gagal dibuat');
+    if (!res.ok) return setNote((await res.json().catch(() => ({}))).error ?? 'Could not create a sample');
     setSample(URL.createObjectURL(await res.blob()));
   }
 
@@ -70,62 +70,62 @@ export default function Profiles() {
 
   return (
     <>
-      <h1>Profil suara</h1>
-      <p className="muted">Pilih suara yang mirip di tiap platform. Urutan teratas dipakai lebih dulu; kalau kuotanya kurang, pindah ke baris berikutnya.</p>
+      <h1>Voice profiles</h1>
+      <p className="muted">Pick similar voices on each platform. The top row is used first; if its quota is too low, the next row takes over.</p>
       <section className="card">
         <div className="row">
-          <label>Nama profil<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+          <label>Profile name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label>
-            Bahasa
+            Language
             <select value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value as 'id' | 'en', voices: [] })}>
-              <option value="id">Indonesia</option>
-              <option value="en">Inggris</option>
+              <option value="id">Indonesian</option>
+              <option value="en">English</option>
             </select>
           </label>
         </div>
         {form.voices.map((v, i) => (
           <div className="row" key={v.platform}>
             <label>
-              Suara {i + 1}
-              <select aria-label={`Suara ${i + 1}`} value={v.voiceId} onChange={(e) => setVoices(form.voices.map((x, j) => (j === i ? { ...x, voiceId: e.target.value } : x)))}>
-                <option value="">{NAMES[v.platform]}: pilih suara…</option>
+              Voice {i + 1}
+              <select aria-label={`Voice ${i + 1}`} value={v.voiceId} onChange={(e) => setVoices(form.voices.map((x, j) => (j === i ? { ...x, voiceId: e.target.value } : x)))}>
+                <option value="">{NAMES[v.platform]}: choose a voice…</option>
                 {(lists[listKey(v.platform)] ?? []).map((voice) => <option key={voice.id} value={voice.id}>{NAMES[v.platform]}: {voice.name}</option>)}
               </select>
             </label>
             <label style={{ flex: 0 }}>
               <span className="row" style={{ flexWrap: 'nowrap' }}>
-                <button type="button" className="plain" disabled={!v.voiceId} onClick={() => listen(v)} title="Contoh suara (memakai kuota bila platform tidak menyediakan contoh)">▶</button>
-                <button type="button" className="plain" disabled={i === 0} onClick={() => move(i, -1)} title="Naikkan">↑</button>
-                <button type="button" className="plain" disabled={i === form.voices.length - 1} onClick={() => move(i, 1)} title="Turunkan">↓</button>
-                <button type="button" className="plain" onClick={() => setVoices(form.voices.filter((_, j) => j !== i))} title="Hapus">✕</button>
+                <button type="button" className="plain" disabled={!v.voiceId} onClick={() => listen(v)} title="Play a sample (uses quota if the platform has no preview)">▶</button>
+                <button type="button" className="plain" disabled={i === 0} onClick={() => move(i, -1)} title="Move up">↑</button>
+                <button type="button" className="plain" disabled={i === form.voices.length - 1} onClick={() => move(i, 1)} title="Move down">↓</button>
+                <button type="button" className="plain" onClick={() => setVoices(form.voices.filter((_, j) => j !== i))} title="Remove">✕</button>
               </span>
             </label>
           </div>
         ))}
         {sample && <audio controls autoPlay src={sample} />}
         <div className="row">
-          <button type="button" className="plain" disabled={!unused.length} onClick={() => setVoices([...form.voices, { platform: unused[0] as Candidate['platform'], voiceId: '' }])}>Tambah suara</button>
+          <button type="button" className="plain" disabled={!unused.length} onClick={() => setVoices([...form.voices, { platform: unused[0] as Candidate['platform'], voiceId: '' }])}>Add voice</button>
           {unused.length > 1 && form.voices.length > 0 && (
             <label>
-              Ganti platform baris terakhir
+              Change the last row's platform
               <select value={form.voices.at(-1)!.platform} onChange={(e) => setVoices([...form.voices.slice(0, -1), { platform: e.target.value as Candidate['platform'], voiceId: '' }])}>
                 {[form.voices.at(-1)!.platform, ...unused].map((p) => <option key={p} value={p}>{NAMES[p]}</option>)}
               </select>
             </label>
           )}
-          <button type="button" onClick={save}>Simpan profil</button>
+          <button type="button" onClick={save}>Save profile</button>
         </div>
-        {!platforms.length && <p className="muted">Isi API key di halaman <a href="/platforms">Platform</a> dulu.</p>}
+        {!platforms.length && <p className="muted">Add an API key on the <a href="/platforms">Platforms</a> page first.</p>}
         {note && <p className="error" role="alert">{note}</p>}
       </section>
       <ul>
         {profiles.map((p) => (
           <li className="card row" key={p.id}>
             <span style={{ flex: 1 }}>
-              <strong>{p.name}</strong> <span className="muted">{p.lang === 'id' ? 'Indonesia' : 'Inggris'} · {p.voices.map((v) => NAMES[v.platform]).join(' → ')}</span>
+              <strong>{p.name}</strong> <span className="muted">{p.lang === 'id' ? 'Indonesian' : 'English'} · {p.voices.map((v) => NAMES[v.platform]).join(' → ')}</span>
             </span>
-            <button className="plain" onClick={() => setForm({ id: p.id, name: p.name, lang: p.lang, voices: p.voices })}>Ubah</button>
-            <button className="plain" onClick={() => confirm(`Hapus profil ${p.name}?`) && api(`/api/profiles?id=${p.id}`, { method: 'DELETE' }).then(load)}>Hapus</button>
+            <button className="plain" onClick={() => setForm({ id: p.id, name: p.name, lang: p.lang, voices: p.voices })}>Edit</button>
+            <button className="plain" onClick={() => confirm(`Delete profile ${p.name}?`) && api(`/api/profiles?id=${p.id}`, { method: 'DELETE' }).then(load)}>Delete</button>
           </li>
         ))}
       </ul>

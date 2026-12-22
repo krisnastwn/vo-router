@@ -9,16 +9,16 @@ export const MAX_PASSWORD = 200;
 
 export async function register(db: Db, email: string, password: string): Promise<string> {
   const address = email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+$/.test(address)) throw new Error('Email tidak valid');
-  if (password.length < 8) throw new Error('Password minimal 8 karakter');
-  if (password.length > MAX_PASSWORD) throw new Error(`Password maksimal ${MAX_PASSWORD} karakter`);
+  if (!/^[^@\s]+@[^@\s]+$/.test(address)) throw new Error('Invalid email');
+  if (password.length < 8) throw new Error('Password must be at least 8 characters');
+  if (password.length > MAX_PASSWORD) throw new Error(`Password must be at most ${MAX_PASSWORD} characters`);
   const salt = randomBytes(16);
   const hash = `${salt.toString('hex')}:${(await derive(password, salt, 32)).toString('hex')}`;
   const { rows } = await db.query(
     'INSERT INTO users (id, email, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING RETURNING id',
     [randomUUID(), address, hash],
   );
-  if (!rows[0]) throw new Error('Email sudah terdaftar');
+  if (!rows[0]) throw new Error('Email is already registered');
   return rows[0].id;
 }
 

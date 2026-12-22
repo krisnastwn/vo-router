@@ -35,7 +35,7 @@ export const GET = handler(async (req) => {
 export const PUT = handler(async (req) => {
   const userId = await requireUser(req);
   const data = await body(req);
-  if (!PLATFORMS.includes(data.platform)) throw new HttpError(400, 'Platform tidak dikenal');
+  if (!PLATFORMS.includes(data.platform)) throw new HttpError(400, 'Unknown platform');
   const known = Object.keys(deps().conns[data.platform as Platform].defaultLimits);
   const limits = Object.fromEntries(known.filter((b) => data.limits?.[b] !== undefined).map((b) => [b, Number(data.limits[b])]));
   await saveAccount(await db(), userId, data.platform, {
@@ -48,7 +48,7 @@ export const PUT = handler(async (req) => {
 export const DELETE = handler(async (req) => {
   const userId = await requireUser(req);
   const platform = new URL(req.url).searchParams.get('platform') as Platform;
-  if (!PLATFORMS.includes(platform)) throw new HttpError(400, 'Platform tidak dikenal');
+  if (!PLATFORMS.includes(platform)) throw new HttpError(400, 'Unknown platform');
   await deleteAccount(await db(), userId, platform);
   return Response.json({ ok: true });
 });

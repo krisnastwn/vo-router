@@ -8,7 +8,7 @@ export function chunkText(text: string, size: number, measure: Measure): string[
     if (current.trim()) chunks.push(current.trim());
     current = '';
   };
-  // Potong di akhir kalimat; bila masih terlalu panjang, di spasi, lalu per code point.
+  // Split at sentence ends; if still too long, at spaces, then by code point.
   const splitters = [/[^.!?…\n]*[.!?…\n]+\s*|[^.!?…\n]+/g, /\S+\s*/g];
   const add = (piece: string, level: number) => {
     if (length((current + piece).trim()) <= size) {

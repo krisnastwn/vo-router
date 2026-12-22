@@ -2,7 +2,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:
 
 function masterKey(): Buffer {
   const key = Buffer.from(process.env.ENCRYPTION_KEY ?? '', 'base64');
-  if (key.length !== 32) throw new Error('ENCRYPTION_KEY harus 32 byte dalam base64');
+  if (key.length !== 32) throw new Error('ENCRYPTION_KEY must be 32 bytes in base64');
   return key;
 }
 

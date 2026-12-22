@@ -8,21 +8,21 @@ export type Profile = { id: string; name: string; lang: Lang; voices: Candidate[
 
 export async function saveProfile(db: Db, userId: string, p: Omit<Profile, 'id'> & { id?: string }): Promise<string> {
   const name = p.name?.trim();
-  if (!name || name.length > 60) throw new Error('Nama profil wajib diisi (maksimal 60 karakter)');
-  if (p.lang !== 'id' && p.lang !== 'en') throw new Error('Bahasa harus id atau en');
-  if (!p.voices?.length) throw new Error('Pilih minimal satu suara');
-  if (!p.voices.every((v) => PLATFORMS.includes(v.platform) && v.voiceId)) throw new Error('Pilihan suara tidak valid');
-  if (new Set(p.voices.map((v) => v.platform)).size !== p.voices.length) throw new Error('Tiap platform hanya boleh dipilih satu kali');
+  if (!name || name.length > 60) throw new Error('Profile name is required (60 characters at most)');
+  if (p.lang !== 'id' && p.lang !== 'en') throw new Error('Language must be id or en');
+  if (!p.voices?.length) throw new Error('Choose at least one voice');
+  if (!p.voices.every((v) => PLATFORMS.includes(v.platform) && v.voiceId)) throw new Error('Invalid voice selection');
+  if (new Set(p.voices.map((v) => v.platform)).size !== p.voices.length) throw new Error('Each platform can only be chosen once');
 
   const voices = JSON.stringify(p.voices.map(({ platform, voiceId }) => ({ platform, voiceId })));
   const taken = await db.query('SELECT id FROM profiles WHERE user_id = $1 AND name = $2', [userId, name]);
-  if (taken.rows[0] && taken.rows[0].id !== p.id) throw new Error('Nama profil sudah dipakai');
+  if (taken.rows[0] && taken.rows[0].id !== p.id) throw new Error('Profile name is already in use');
   if (p.id) {
     const { rows } = await db.query(
       'UPDATE profiles SET name = $3, lang = $4, voices = $5 WHERE user_id = $1 AND id::text = $2 RETURNING id',
       [userId, p.id, name, p.lang, voices],
     );
-    if (!rows[0]) throw new Error('Profil tidak ditemukan');
+    if (!rows[0]) throw new Error('Profile not found');
     return p.id;
   }
   const id = randomUUID();

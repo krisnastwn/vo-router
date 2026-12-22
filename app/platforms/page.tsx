@@ -8,9 +8,9 @@ type Item = {
 };
 
 const GUIDES: Record<string, string> = {
-  google: 'Google Cloud Console: buat project, aktifkan billing dan "Cloud Text-to-Speech API", lalu buat API key yang dibatasi ke API itu. Pasang juga peringatan anggaran (budget alert), karena pemakaian di atas jatah gratis ditagih.',
-  cartesia: 'play.cartesia.ai: daftar, lalu buat key di menu API Keys. Paket gratis tidak untuk komersial.',
-  elevenlabs: 'elevenlabs.io: daftar, lalu buat API key dengan izin Text to Speech, Voices, dan User (baca). Paket gratis tidak untuk komersial.',
+  google: 'Google Cloud Console: create a project, enable billing and the "Cloud Text-to-Speech API", then create an API key restricted to that API. Set a budget alert too, because usage above the free quota is billed.',
+  cartesia: 'play.cartesia.ai: sign up, then create a key under API Keys. The free plan is not for commercial use.',
+  elevenlabs: 'elevenlabs.io: sign up, then create an API key with Text to Speech, Voices and User (read) permissions. The free plan is not for commercial use.',
 };
 
 function Card({ item, reload }: { item: Item; reload: () => void }) {
@@ -22,7 +22,7 @@ function Card({ item, reload }: { item: Item; reload: () => void }) {
     try {
       await api('/api/platforms', { method: 'PUT', body: { platform: item.platform, ...form } });
       setForm((f) => ({ ...f, key: '' }));
-      setNote('Tersimpan.');
+      setNote('Saved.');
       reload();
     } catch (e) {
       setNote((e as Error).message);
@@ -33,44 +33,44 @@ function Card({ item, reload }: { item: Item; reload: () => void }) {
     <section className="card" data-testid={`platform-${item.platform}`}>
       <h2>{NAMES[item.platform]}</h2>
       <p className="muted">{GUIDES[item.platform]}</p>
-      {item.keyStatus === 'rejected' && <p className="error">API key ditolak platform. Simpan key baru.</p>}
+      {item.keyStatus === 'rejected' && <p className="error">The platform rejected this API key. Save a new one.</p>}
       <label>
         API key
-        <input type="password" autoComplete="off" value={form.key} placeholder={item.hasKey ? 'Sudah tersimpan — isi untuk mengganti' : ''} onChange={(e) => setForm({ ...form, key: e.target.value })} />
+        <input type="password" autoComplete="off" value={form.key} placeholder={item.hasKey ? 'Saved — type to replace' : ''} onChange={(e) => setForm({ ...form, key: e.target.value })} />
       </label>
       <div className="row">
         {Object.entries(form.limits).map(([bucket, limit]) => (
           <label key={bucket}>
-            Kuota {bucket === 'default' ? 'per bulan' : bucket}
+            Quota {bucket === 'default' ? 'per month' : bucket}
             <input type="number" min={0} value={limit} onChange={(e) => setForm({ ...form, limits: { ...form.limits, [bucket]: Number(e.target.value) } })} />
           </label>
         ))}
       </div>
       <div className="row">
         {item.platform !== 'google' && (
-          <label>Tanggal reset (1–28)<input type="number" min={1} max={28} value={form.resetDay} onChange={(e) => setForm({ ...form, resetDay: Number(e.target.value) })} /></label>
+          <label>Reset day (1–28)<input type="number" min={1} max={28} value={form.resetDay} onChange={(e) => setForm({ ...form, resetDay: Number(e.target.value) })} /></label>
         )}
-        <label>Batas aman (%)<input type="number" min={1} max={100} value={Math.round(form.safety * 100)} onChange={(e) => setForm({ ...form, safety: Number(e.target.value) / 100 })} /></label>
+        <label>Safety limit (%)<input type="number" min={1} max={100} value={Math.round(form.safety * 100)} onChange={(e) => setForm({ ...form, safety: Number(e.target.value) / 100 })} /></label>
       </div>
       <label className="inline">
         <input type="checkbox" checked={form.commercial} onChange={(e) => setForm({ ...form, commercial: e.target.checked })} />
-        Paket ini boleh untuk komersial
+        This plan allows commercial use
       </label>
       <div className="row">
-        <button onClick={save}>Simpan</button>
+        <button onClick={save}>Save</button>
         {item.hasKey && (
           <button
             className="plain"
-            onClick={() => confirm(`Hapus API key ${NAMES[item.platform]}?`) && api(`/api/platforms?platform=${item.platform}`, { method: 'DELETE' }).then(() => { setNote('Key dihapus.'); reload(); })}
+            onClick={() => confirm(`Delete the ${NAMES[item.platform]} API key?`) && api(`/api/platforms?platform=${item.platform}`, { method: 'DELETE' }).then(() => { setNote('Key deleted.'); reload(); })}
           >
-            Hapus key
+            Delete key
           </button>
         )}
       </div>
       {note && <p role="status">{note}</p>}
       {item.hasKey && item.usage.map((u) => (
         <div key={u.bucket} className="muted">
-          {u.bucket === 'default' ? 'Sisa' : `Sisa ${u.bucket}`}: {number(Math.max(u.cap - u.used, 0))} dari {number(u.cap)}
+          {u.bucket === 'default' ? 'Remaining' : `Remaining ${u.bucket}`}: {number(Math.max(u.cap - u.used, 0))} of {number(u.cap)}
           <progress max={u.cap || 1} value={Math.min(u.used, u.cap)} />
         </div>
       ))}
@@ -83,13 +83,13 @@ function ApiToken() {
   const [note, setNote] = useState('');
   return (
     <section className="card">
-      <h2>Token API</h2>
-      <p className="muted">Untuk aplikasi lain: POST /v1/audio/speech dengan header Authorization: Bearer (token), isi {'{"voice": "nama profil", "input": "naskah"}'}.</p>
+      <h2>API token</h2>
+      <p className="muted">For other apps: POST /v1/audio/speech with the header Authorization: Bearer (token) and the body {'{"voice": "profile name", "input": "script"}'}.</p>
       <div className="row">
-        <button onClick={() => api('/api/tokens', { method: 'POST' }).then((d) => { setToken(d.token); setNote('Salin sekarang; token tidak ditampilkan lagi.'); })}>Buat token</button>
-        <button className="plain" onClick={() => confirm('Cabut semua token?') && api('/api/tokens', { method: 'DELETE' }).then(() => { setToken(''); setNote('Semua token dicabut.'); })}>Cabut semua</button>
+        <button onClick={() => api('/api/tokens', { method: 'POST' }).then((d) => { setToken(d.token); setNote('Copy it now; the token will not be shown again.'); })}>Create token</button>
+        <button className="plain" onClick={() => confirm('Revoke all tokens?') && api('/api/tokens', { method: 'DELETE' }).then(() => { setToken(''); setNote('All tokens revoked.'); })}>Revoke all</button>
       </div>
-      {token && <input readOnly aria-label="Token API" value={token} onFocus={(e) => e.target.select()} />}
+      {token && <input readOnly aria-label="API token" value={token} onFocus={(e) => e.target.select()} />}
       {note && <p role="status">{note}</p>}
     </section>
   );
@@ -102,8 +102,8 @@ export default function Platforms() {
 
   return (
     <>
-      <h1>Platform</h1>
-      <p className="muted">Sisa kuota dicatat oleh aplikasi ini. Pemakaian di luar aplikasi ini tidak terhitung, kecuali platformnya melaporkan pemakaian. Angka kuota bawaan perlu Anda cocokkan dengan halaman resmi platform.</p>
+      <h1>Platforms</h1>
+      <p className="muted">This app tracks your remaining quota itself. Usage outside this app is not counted unless the platform reports it. Check the default quota numbers against each platform's official page.</p>
       {items.map((item) => <Card key={item.platform} item={item} reload={load} />)}
       <ApiToken />
     </>

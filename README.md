@@ -1,75 +1,75 @@
 # VO Router
 
-Generate VO bahasa Indonesia/Inggris memakai API key Anda sendiri di Google Cloud TTS, Cartesia, dan ElevenLabs.
-Kuota dihitung sebelum generate; bila kurang, pindah otomatis ke suara pasangan di platform berikutnya.
+Generate Indonesian and English voice-overs with your own API keys for Google Cloud TTS, Cartesia and ElevenLabs.
+The quota is checked before generating; when one platform does not have enough, the app switches automatically to the paired voice on the next one.
 
-## Menjalankan
+## Running
 
-Butuh Node 22, Postgres (Supabase bisa), dan **ffmpeg** di server.
+Requires Node 22, Postgres (Supabase works) and **ffmpeg** on the server.
 
 ```bash
-cp .env.example .env.local   # isi DATABASE_URL dan ENCRYPTION_KEY (openssl rand -base64 32)
+cp .env.example .env.local   # set DATABASE_URL and ENCRYPTION_KEY (openssl rand -base64 32)
 npm install
 npm run build
 npm start
 ```
 
-Tabel dibuat otomatis saat pertama dipakai.
+Tables are created automatically on first use.
 
-- `ENCRYPTION_KEY` jangan diganti atau hilang: API key pengguna tidak bisa dibuka tanpanya.
-- Di produksi cookie login hanya terkirim lewat HTTPS (atau `localhost`).
-- Siapa pun yang bisa membuka alamatnya bisa mendaftar, kecuali `ALLOW_REGISTRATION=false`.
+- Never change or lose `ENCRYPTION_KEY`: stored API keys cannot be opened without it.
+- In production the login cookie is only sent over HTTPS (or `localhost`).
+- Anyone who can reach the app can sign up, unless `ALLOW_REGISTRATION=false`.
 
-## Deploy online (Render + Neon)
+## Deploying (Render + Neon)
 
-1. Buat project di neon.com, salin connection string-nya (`...?sslmode=require`).
-2. Buat kunci sekali dan simpan: `openssl rand -base64 32`.
-3. Di Render: **New → Web Service**, pilih repo ini, Language **Docker**, paket Free.
-4. Isi environment variable `DATABASE_URL` dan `ENCRYPTION_KEY`, lalu deploy.
-5. Buka alamatnya, daftar akun Anda, lalu tambahkan `ALLOW_REGISTRATION=false` supaya pendaftaran tertutup.
+1. Create a project on neon.com and copy its connection string (`...?sslmode=require`).
+2. Generate a key once and keep it safe: `openssl rand -base64 32`.
+3. On Render: **New → Web Service**, pick this repository, Language **Docker**, Free plan.
+4. Set the environment variables `DATABASE_URL` and `ENCRYPTION_KEY`, then deploy.
+5. Open the URL, create your account, then add `ALLOW_REGISTRATION=false` to close sign-up.
 
-Bisa juga dijalankan di VPS:
+It also runs on a VPS:
 
 ```bash
 docker build -t vo-router .
 docker run -p 3000:3000 --env-file .env.local vo-router
 ```
 
-Login hanya jalan lewat HTTPS (atau `localhost`), jadi di VPS pasang reverse proxy dengan HTTPS.
+Login only works over HTTPS (or `localhost`), so put an HTTPS reverse proxy in front on a VPS.
 
-## Mendapatkan API key
+## Getting API keys
 
-| Platform | Langkah | Komersial (paket gratis) |
+| Platform | Steps | Commercial use (free plan) |
 |---|---|---|
-| Google | Cloud Console: aktifkan billing dan Cloud Text-to-Speech API, buat API key terbatas, pasang budget alert | cek syarat Google |
-| Cartesia | play.cartesia.ai, menu API Keys | tidak |
-| ElevenLabs | elevenlabs.io, API key dengan izin Text to Speech, Voices, User (baca) | tidak |
+| Google | Cloud Console: enable billing and the Cloud Text-to-Speech API, create a restricted API key, set a budget alert | check Google's terms |
+| Cartesia | play.cartesia.ai, API Keys menu | no |
+| ElevenLabs | elevenlabs.io, API key with Text to Speech, Voices and User (read) permissions | no |
 
 ## API
 
 ```bash
 curl http://localhost:3000/v1/audio/speech \
   -H "Authorization: Bearer $VO_TOKEN" \
-  -d '{"voice":"Narator","input":"Halo dunia"}' -o vo.mp3
+  -d '{"voice":"Narrator","input":"Hello world"}' -o vo.mp3
 ```
 
-Field opsional `commercial` harus boolean (`true`/`false`); bila tidak dikirim dianggap `false`.
+The optional `commercial` field must be a boolean (`true`/`false`); it defaults to `false`.
 
-## Catatan kuota
+## Quota notes
 
-- Kuota dicatat per pengguna. Dua pengguna (atau dua akun) yang memakai project Google yang sama dihitung terpisah, sehingga gabungannya bisa melewati jatah gratis. Pakai satu key per project dan pasang budget alert.
-- Kuota Google mengikuti bulan kalender waktu Pasifik.
+- Quota is tracked per user. Two users (or two accounts) sharing one Google project are counted separately, so together they can exceed the free quota. Use one key per project and set a budget alert.
+- Google quota follows the calendar month in Pacific time.
 
-## Tes
+## Tests
 
 ```bash
-npm test                              # tanpa memanggil platform mana pun
-npm run build && E2E=1 npx vitest run # termasuk tes browser
+npm test                              # calls no real platform
+npm run build && E2E=1 npx vitest run # includes the browser test (needs Playwright installed)
 ```
 
-## Belum diuji dengan key asli
+## Not yet tested with real keys
 
-- Ketiga konektor hanya diuji dengan balasan tiruan.
-- Angka kuota bawaan (Cartesia 20.000, ElevenLabs 10.000, Google per jenis suara) harus dicocokkan dengan halaman resmi.
-- Asumsi 1 kredit Cartesia = 1 karakter.
-- Paket gratis ElevenLabs mungkin menolak permintaan dari IP server atau suara library lewat API.
+- All three connectors have only been tested against fake responses.
+- The default quota numbers (Cartesia 20,000, ElevenLabs 10,000, Google per voice type) must be checked against each official page.
+- 1 Cartesia credit = 1 character is an assumption.
+- ElevenLabs' free plan may reject requests from server IPs, or library voices over the API.

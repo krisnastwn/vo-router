@@ -9,21 +9,21 @@ export async function api<T = any>(url: string, init?: { method?: string; body?:
   });
   if (res.status === 401 && !location.pathname.startsWith('/login')) location.href = '/login';
   const data = await res.json().catch(() => ({}));
-  if (!res.ok && !data.ok && data.error !== 'no_capacity') throw new Error(data.message ?? data.error ?? 'Permintaan gagal');
+  if (!res.ok && !data.ok && data.error !== 'no_capacity') throw new Error(data.message ?? data.error ?? 'Request failed');
   return data as T;
 }
 
 export const NAMES: Record<string, string> = { google: 'Google', cartesia: 'Cartesia', elevenlabs: 'ElevenLabs' };
-export const number = (n: number) => n.toLocaleString('id-ID');
+export const number = (n: number) => n.toLocaleString('en-US');
 
 const REASONS: Record<Skip['reason'], string> = {
-  no_key: 'API key belum diisi',
-  key_rejected: 'API key ditolak, simpan key baru',
-  non_commercial: 'paketnya non-komersial',
-  unsupported_voice: 'suara ini tidak punya jatah gratis',
-  insufficient: 'kuota tidak cukup',
-  failed: 'gagal saat memproses',
+  no_key: 'no API key',
+  key_rejected: 'API key rejected, save a new one',
+  non_commercial: 'plan is non-commercial',
+  unsupported_voice: 'this voice has no free quota',
+  insufficient: 'not enough quota',
+  failed: 'failed while processing',
 };
 
 export const describeSkip = (s: Skip) =>
-  `${NAMES[s.platform]}: ${REASONS[s.reason]}${s.short ? ` (kurang ${number(s.short)})` : ''}`;
+  `${NAMES[s.platform]}: ${REASONS[s.reason]}${s.short ? ` (short by ${number(s.short)})` : ''}`;

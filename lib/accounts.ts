@@ -9,9 +9,9 @@ export type Account = AccountSettings & { key: string; keyStatus: 'ok' | 'reject
 const aad = (userId: string, platform: Platform) => `${userId}:${platform}`;
 
 function validate(a: AccountSettings) {
-  if (!Number.isInteger(a.resetDay) || a.resetDay < 1 || a.resetDay > 28) throw new Error('Tanggal reset harus 1 sampai 28');
-  if (!(a.safety > 0 && a.safety <= 1)) throw new Error('Batas aman harus di antara 0 dan 1');
-  if (!Object.values(a.limits).every((n) => Number.isInteger(n) && n >= 0)) throw new Error('Batas kuota harus bilangan bulat tidak negatif');
+  if (!Number.isInteger(a.resetDay) || a.resetDay < 1 || a.resetDay > 28) throw new Error('Reset day must be between 1 and 28');
+  if (!(a.safety > 0 && a.safety <= 1)) throw new Error('Safety limit must be between 0 and 1');
+  if (!Object.values(a.limits).every((n) => Number.isInteger(n) && n >= 0)) throw new Error('Quota limits must be non-negative integers');
 }
 
 export async function saveAccount(db: Db, userId: string, platform: Platform, input: AccountSettings & { key?: string }, now = new Date()): Promise<void> {
@@ -38,7 +38,7 @@ export async function saveAccount(db: Db, userId: string, platform: Platform, in
     'UPDATE platform_accounts SET limits = $3, safety = $4, reset_day = $5, commercial = $6 WHERE user_id = $1 AND platform = $2 RETURNING platform',
     values,
   );
-  if (!rows[0]) throw new Error('API key wajib diisi');
+  if (!rows[0]) throw new Error('An API key is required');
 }
 
 export async function getAccount(db: Db, userId: string, platform: Platform): Promise<Account | null> {
@@ -55,7 +55,7 @@ export async function setKeyStatus(db: Db, userId: string, platform: Platform, s
   await db.query('UPDATE platform_accounts SET key_status = $3 WHERE user_id = $1 AND platform = $2', [userId, platform, status]);
 }
 
-/** Menghapus key; catatan pemakaian sengaja dipertahankan supaya kuota tidak kembali ke nol. */
+/** Deletes the key; usage records are kept on purpose so the quota does not reset to zero. */
 export async function deleteAccount(db: Db, userId: string, platform: Platform): Promise<void> {
   await db.query('DELETE FROM platform_accounts WHERE user_id = $1 AND platform = $2', [userId, platform]);
 }

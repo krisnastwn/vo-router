@@ -11,12 +11,12 @@ export function fakeConnector(platform: Platform, o: Options = {}): Fake {
     sent,
     maxChunk: { size: o.size ?? 1000, measure: 'chars' },
     defaultLimits: { default: 1000 },
-    bucketFor: (voiceId) => (voiceId === 'bayar' ? null : 'default'),
+    bucketFor: (voiceId) => (voiceId === 'paid' ? null : 'default'),
     cost: (text) => [...text].length,
-    listVoices: async (_key, lang) => [{ id: `${platform}-v`, name: `Suara ${platform}`, lang }],
+    listVoices: async (_key, lang) => [{ id: `${platform}-v`, name: `Voice ${platform}`, lang }],
     async synthesize(_key, { text }) {
       sent.push(text);
-      if (sent.length === o.failAt) throw new ProviderError(o.kind ?? 'other', `${platform} gagal`);
+      if (sent.length === o.failAt) throw new ProviderError(o.kind ?? 'other', `${platform} failed`);
       return Buffer.from(`${platform}:${text}`);
     },
     ...(o.usage ? { usage: async () => o.usage! } : {}),

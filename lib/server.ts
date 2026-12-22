@@ -6,7 +6,7 @@ import type { Deps } from './generate';
 
 function fakeMode(): boolean {
   if (process.env.FAKE_PROVIDERS !== '1') return false;
-  if (process.env.NODE_ENV === 'production' && process.env.E2E !== '1') throw new Error('FAKE_PROVIDERS tidak boleh dipakai di produksi');
+  if (process.env.NODE_ENV === 'production' && process.env.E2E !== '1') throw new Error('FAKE_PROVIDERS must not be used in production');
   return true;
 }
 

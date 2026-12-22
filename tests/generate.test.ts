@@ -15,10 +15,10 @@ let deps: Deps & { clock: Date; google: ReturnType<typeof fakeConnector> };
 
 beforeEach(async () => {
   db = await testDb();
-  userId = await register(db, 'a@x.test', 'rahasia-123');
-  other = await register(db, 'b@x.test', 'rahasia-123');
+  userId = await register(db, 'a@x.test', 'secret-123');
+  other = await register(db, 'b@x.test', 'secret-123');
   await saveAccount(db, userId, 'google', { key: 'k', limits: { default: 1000 }, safety: 0.9, resetDay: 1, commercial: true });
-  profileId = await saveProfile(db, userId, { name: 'Narator', lang: 'id', voices: [{ platform: 'cartesia', voiceId: 'c' }, { platform: 'google', voiceId: 'g' }] });
+  profileId = await saveProfile(db, userId, { name: 'Narrator', lang: 'id', voices: [{ platform: 'cartesia', voiceId: 'c' }, { platform: 'google', voiceId: 'g' }] });
   const google = fakeConnector('google');
   deps = {
     google,
@@ -31,20 +31,20 @@ beforeEach(async () => {
 
 const run = (text: string, user = userId, profile = profileId) => runGeneration(db, deps, user, { profileId: profile, text, commercial: false });
 
-it('menolak naskah kosong atau terlalu panjang tanpa memanggil platform', async () => {
+it('rejects empty or oversized scripts without calling a platform', async () => {
   for (const text of ['', '   ', 'a'.repeat(MAX_CHARS + 1)]) {
     expect(await run(text)).toEqual({ ok: false, error: 'invalid_text' });
   }
   expect(deps.google.sent).toEqual([]);
 });
 
-it('profil milik orang lain tidak bisa dipakai', async () => {
+it("cannot use another user's profile", async () => {
   expect(await run('halo', other)).toEqual({ ok: false, error: 'no_profile' });
 });
 
-it('sukses menyimpan riwayat; nama profil juga diterima', async () => {
-  const r = await run('halo', userId, 'Narator');
-  if (!r.ok) throw new Error('harus berhasil');
+it('saves history; a profile name also works', async () => {
+  const r = await run('halo', userId, 'Narrator');
+  if (!r.ok) throw new Error('should succeed');
   expect(r).toMatchObject({ platform: 'google', units: 4, skips: [{ platform: 'cartesia', reason: 'no_key' }] });
   expect((await getAudio(db, userId, r.id, deps.clock))!.toString()).toBe('google:halo');
   expect(await getAudio(db, other, r.id, deps.clock)).toBeNull();
@@ -52,32 +52,32 @@ it('sukses menyimpan riwayat; nama profil juga diterima', async () => {
   expect(await listGenerations(db, other)).toEqual([]);
 });
 
-it('audio dihapus setelah 7 hari, riwayat tetap ada', async () => {
+it('deletes audio after 7 days but keeps history', async () => {
   const r = await run('halo');
-  if (!r.ok) throw new Error('harus berhasil');
+  if (!r.ok) throw new Error('should succeed');
   const later = new Date('2026-12-30T00:00:00Z');
   expect(await getAudio(db, userId, r.id, later)).toBeNull();
   expect(await listGenerations(db, userId)).toMatchObject([{ id: r.id, hasAudio: false }]);
 });
 
-it('kuota tidak cukup di semua platform', async () => {
+it('not enough quota on any platform', async () => {
   expect(await run('a'.repeat(950))).toMatchObject({ ok: false, error: 'no_capacity', units: 950 });
 });
 
-it('id yang bukan milik sendiri atau tidak berbentuk uuid tidak membuat error', async () => {
-  expect(await getAudio(db, userId, 'ngawur', deps.clock)).toBeNull();
+it('a foreign or malformed id causes no error', async () => {
+  expect(await getAudio(db, userId, 'garbage', deps.clock)).toBeNull();
 });
 
-it('profil: daftar, ubah, hapus, dan validasi', async () => {
+it('profiles: list, edit, delete and validate', async () => {
   const good = { name: 'B', lang: 'en' as const, voices: [{ platform: 'google' as const, voiceId: 'x' }] };
   const id = await saveProfile(db, userId, good);
   await saveProfile(db, userId, { ...good, id, name: 'C' });
-  expect((await listProfiles(db, userId)).map((p) => p.name)).toEqual(['C', 'Narator']);
-  await expect(saveProfile(db, userId, { ...good, name: ' ' })).rejects.toThrow('Nama');
-  await expect(saveProfile(db, userId, { ...good, voices: [] })).rejects.toThrow('suara');
-  await expect(saveProfile(db, userId, { ...good, voices: [...good.voices, ...good.voices] })).rejects.toThrow('satu kali');
-  await expect(saveProfile(db, userId, { ...good, name: 'Narator' })).rejects.toThrow('sudah dipakai');
-  await expect(saveProfile(db, other, { ...good, id })).rejects.toThrow('tidak ditemukan');
+  expect((await listProfiles(db, userId)).map((p) => p.name)).toEqual(['C', 'Narrator']);
+  await expect(saveProfile(db, userId, { ...good, name: ' ' })).rejects.toThrow('name is required');
+  await expect(saveProfile(db, userId, { ...good, voices: [] })).rejects.toThrow('at least one voice');
+  await expect(saveProfile(db, userId, { ...good, voices: [...good.voices, ...good.voices] })).rejects.toThrow('only be chosen once');
+  await expect(saveProfile(db, userId, { ...good, name: 'Narrator' })).rejects.toThrow('already in use');
+  await expect(saveProfile(db, other, { ...good, id })).rejects.toThrow('not found');
   await deleteProfile(db, other, id);
   expect(await getProfile(db, userId, id)).not.toBeNull();
   await deleteProfile(db, userId, id);

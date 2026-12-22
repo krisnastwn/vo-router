@@ -6,14 +6,14 @@ export const metadata = { title: 'VO Router' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="en">
       <body>
         <nav>
           <strong>VO Router</strong>
           <a href="/">Generate</a>
-          <a href="/profiles">Profil suara</a>
-          <a href="/platforms">Platform</a>
-          <a href="/history">Riwayat</a>
+          <a href="/profiles">Voice profiles</a>
+          <a href="/platforms">Platforms</a>
+          <a href="/history">History</a>
           <Logout />
         </nav>
         <main>{children}</main>

@@ -19,12 +19,12 @@ export default function Login() {
 
   return (
     <form className="card" onSubmit={(e) => { e.preventDefault(); submit('login'); }}>
-      <h2>Masuk</h2>
+      <h2>Sign in</h2>
       <label>Email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
       <label>Password<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} required /></label>
       <div className="row">
-        <button type="submit">Masuk</button>
-        <button type="button" className="plain" onClick={() => submit('register')}>Daftar</button>
+        <button type="submit">Sign in</button>
+        <button type="button" className="plain" onClick={() => submit('register')}>Sign up</button>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
     </form>

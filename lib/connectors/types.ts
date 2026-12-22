@@ -17,7 +17,7 @@ export interface Connector {
   platform: Platform;
   maxChunk: { size: number; measure: Measure };
   defaultLimits: Record<string, number>;
-  /** null: suara ini tidak punya jatah gratis dan tidak boleh dipakai. */
+  /** null: this voice has no free quota and must not be used. */
   bucketFor(voiceId: string): string | null;
   cost(text: string): number;
   listVoices(key: string, lang: Lang): Promise<Voice[]>;

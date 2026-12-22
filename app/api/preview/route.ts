@@ -7,10 +7,10 @@ import { body, flag, handler, HttpError, requireUser } from '@/lib/session';
 export const POST = handler(async (req) => {
   const userId = await requireUser(req);
   const { profileId, text, commercial } = await body(req);
-  if (!validText(text)) throw new HttpError(400, 'Naskah kosong atau lebih dari 20.000 karakter');
+  if (!validText(text)) throw new HttpError(400, 'The script is empty or longer than 20,000 characters');
   const store = await db();
   const profile = await getProfile(store, userId, String(profileId));
-  if (!profile) throw new HttpError(404, 'Profil tidak ditemukan');
+  if (!profile) throw new HttpError(404, 'Profile not found');
   return Response.json(
     await preview(store, deps().conns, {
       userId, text: text.trim(), lang: profile.lang, candidates: profile.voices, commercial: flag(commercial), now: new Date(),
