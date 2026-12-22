@@ -66,6 +66,23 @@ function Card({ item, reload }: { item: Item; reload: () => void }) {
   );
 }
 
+function ApiToken() {
+  const [token, setToken] = useState('');
+  const [note, setNote] = useState('');
+  return (
+    <section className="card">
+      <h2>Token API</h2>
+      <p className="muted">Untuk aplikasi lain: POST /v1/audio/speech dengan header Authorization: Bearer (token), isi {'{"voice": "nama profil", "input": "naskah"}'}.</p>
+      <div className="row">
+        <button onClick={() => api('/api/tokens', { method: 'POST' }).then((d) => { setToken(d.token); setNote('Salin sekarang; token tidak ditampilkan lagi.'); })}>Buat token</button>
+        <button className="plain" onClick={() => confirm('Cabut semua token?') && api('/api/tokens', { method: 'DELETE' }).then(() => { setToken(''); setNote('Semua token dicabut.'); })}>Cabut semua</button>
+      </div>
+      {token && <input readOnly aria-label="Token API" value={token} onFocus={(e) => e.target.select()} />}
+      {note && <p role="status">{note}</p>}
+    </section>
+  );
+}
+
 export default function Platforms() {
   const [items, setItems] = useState<Item[]>([]);
   const load = () => api('/api/platforms').then((d) => setItems(d.platforms)).catch(() => {});
@@ -76,6 +93,7 @@ export default function Platforms() {
       <h1>Platform</h1>
       <p className="muted">Sisa kuota dicatat oleh aplikasi ini. Pemakaian di luar aplikasi ini tidak terhitung, kecuali platformnya melaporkan pemakaian. Angka kuota bawaan perlu Anda cocokkan dengan halaman resmi platform.</p>
       {items.map((item) => <Card key={item.platform} item={item} reload={load} />)}
+      <ApiToken />
     </>
   );
 }
