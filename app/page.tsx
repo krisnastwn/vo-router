@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { EXPRESSIONS } from '@/lib/expressions';
 import type { Profile } from '@/lib/profiles';
 import type { Skip } from '@/lib/router';
-import { api, describeSkip, NAMES, number } from './client';
+import { api, describeSkip, platformName, number } from './client';
 import { ProfileSample } from './profile-sample';
 import { Summary } from './summary';
 
@@ -89,7 +89,7 @@ export default function Generate() {
           Platform
           <select value={platform ?? ''} onChange={(e) => setPicked(e.target.value)}>
             <option value="">Auto (switch when quota runs out)</option>
-            {voices.map((v) => <option key={v.platform} value={v.platform}>{NAMES[v.platform]} only</option>)}
+            {voices.map((v) => <option key={v.platform} value={v.platform}>{platformName(v.platform)} only</option>)}
           </select>
         </label>
         <label>
@@ -108,7 +108,7 @@ export default function Generate() {
         {plan && (
           <p className={plan.chosen ? 'pill ok' : 'pill bad'}>
             {number(plan.units)} characters →{' '}
-            {plan.chosen ? `will use ${NAMES[plan.chosen.platform]}${plan.account ? ` · ${plan.account}` : ''} (remaining ${number(plan.remaining ?? 0)})` : 'no platform has enough quota'}
+            {plan.chosen ? `will use ${platformName(plan.chosen.platform)}${plan.account ? ` · ${plan.account}` : ''} (remaining ${number(plan.remaining ?? 0)})` : 'no platform has enough quota'}
           </p>
         )}
         {plan?.skips.map((s, i) => <div key={i} className="muted">{describeSkip(s)}</div>)}
@@ -119,7 +119,7 @@ export default function Generate() {
       </section>
       {result?.ok && (
         <section className="card">
-          <h2>Done with {NAMES[result.platform!]}{result.account ? ` · ${result.account}` : ''}</h2>
+          <h2>Done with {platformName(result.platform!)}{result.account ? ` · ${result.account}` : ''}</h2>
           {result.skips?.map((s, i) => <div key={i} className="muted">Skipped — {describeSkip(s)}</div>)}
           <audio controls src={`/api/audio/${result.id}`} />
           <a href={`/api/audio/${result.id}`} download="vo.mp3">Download MP3</a>

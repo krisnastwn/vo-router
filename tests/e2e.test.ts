@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -7,11 +8,15 @@ const BASE = 'http://localhost:3123';
 
 describe.runIf(process.env.E2E === '1')('web flow', () => {
   let server: ChildProcess;
+  let speech: Server;
   let browser: any;
 
   beforeAll(async () => {
+    const mp3 = execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=duration=1', '-f', 'mp3', 'pipe:1']);
+    speech = createServer((req, res) => { req.resume().on('end', () => res.end(mp3)); });
+    await new Promise<void>((r) => speech.listen(3124, '127.0.0.1', r));
     server = spawn('npx', ['next', 'start', '-p', '3123'], {
-      env: { ...process.env, NODE_ENV: 'production', FAKE_PROVIDERS: '1', E2E: '1', DATABASE_URL: process.env.E2E_DATABASE_URL ?? '' },
+      env: { ...process.env, NODE_ENV: 'production', FAKE_PROVIDERS: '1', E2E: '1', ALLOW_PRIVATE_PROVIDERS: 'true', DATABASE_URL: process.env.E2E_DATABASE_URL ?? '' },
       detached: true,
       stdio: 'inherit',
     });
@@ -24,6 +29,7 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
 
   afterAll(async () => {
     await browser?.close();
+    speech?.close();
     if (server?.pid) process.kill(-server.pid);
   });
 
@@ -61,6 +67,17 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     const listed = await page.evaluate(() => fetch('/api/platforms').then((r) => r.text()));
     expect(listed).not.toContain('SECRET-');
     await shot('2-platforms');
+
+    const form = page.getByTestId('new-platform');
+    await form.getByLabel('Platform name').fill('My Server');
+    await form.getByLabel('Base URL').fill('http://127.0.0.1:3124/v1');
+    await form.getByLabel('Model').fill('kokoro');
+    await form.getByLabel('Voices, separated by commas').fill('alloy, nova');
+    await form.getByRole('button', { name: 'Add platform' }).click();
+    const custom = page.getByTestId('platform-custom-my-server');
+    await custom.getByLabel('API key').fill('SECRET-custom');
+    await custom.getByRole('button', { name: 'Save', exact: true }).click();
+    await custom.getByText('Saved.').waitFor();
 
     await page.goto(`${BASE}/profiles`);
     await page.getByLabel('Profile name').fill('Narrator');
@@ -117,6 +134,12 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     const arrowRoom = await page.locator('select').first().evaluate((el: Element) => parseFloat(getComputedStyle(el).paddingRight));
     expect(arrowRoom).toBeGreaterThanOrEqual(40);
     await shot('9-samples');
+    await page.getByRole('button', { name: 'Play My Server kokoro sample' }).click();
+    await page.getByTestId('samples-custom-my-server').locator('audio').waitFor();
+    await page.goto(`${BASE}/platforms`);
+    await page.getByTestId('platform-custom-my-server').getByText('Platform settings').click();
+    await page.getByTestId('platform-custom-my-server').getByLabel('Model').waitFor();
+    await shot('11-custom-platform');
     await page.goto(`${BASE}/`);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${BASE}/platforms`);

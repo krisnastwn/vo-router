@@ -1,5 +1,5 @@
 import { userFromApiToken } from '@/lib/auth';
-import { PLATFORMS } from '@/lib/connectors';
+import { isPlatform } from '@/lib/connectors';
 import type { Platform } from '@/lib/connectors/types';
 import { isExpression } from '@/lib/expressions';
 import { getAudio, runGeneration } from '@/lib/generate';
@@ -10,7 +10,7 @@ const ERRORS = {
   invalid_token: [401, 'Invalid API token'],
   invalid_commercial: [400, 'commercial must be true or false (boolean)'],
   invalid_expression: [400, 'expression must be normal, cheerful, calm, energetic or sad'],
-  invalid_platform: [400, 'platform must be google, cartesia or elevenlabs'],
+  invalid_platform: [400, 'platform must be google, cartesia, elevenlabs or custom-<name>'],
   invalid_text: [400, 'The script is empty or longer than 20,000 characters'],
   no_profile: [404, 'Voice profile not found'],
   no_capacity: [429, 'No platform has enough quota'],
@@ -26,7 +26,7 @@ export const POST = handler(async (req) => {
   if (!userId) return fail('invalid_token');
 
   const { input, voice, commercial, expression = 'normal', platform } = await body(req);
-  if (platform !== undefined && !PLATFORMS.includes(platform as Platform)) return fail('invalid_platform');
+  if (platform !== undefined && !isPlatform(platform)) return fail('invalid_platform');
   if (!isExpression(expression)) return fail('invalid_expression');
   if (commercial !== undefined && typeof commercial !== 'boolean') return fail('invalid_commercial');
   const result = await runGeneration(store, deps(), userId, { profileId: String(voice), text: input, commercial: commercial === true, expression, platform });

@@ -15,7 +15,8 @@ export async function joinAndNormalize(chunks: Buffer[]): Promise<Buffer> {
     for (const [i, chunk] of chunks.entries()) {
       const file = join(dir, `${i}`);
       await writeFile(file, chunk);
-      inputs.push('-i', file);
+      // Only plain audio formats: a playlist must not make ffmpeg open other files.
+      inputs.push('-format_whitelist', 'mp3,wav,ogg,flac', '-i', file);
     }
     const labels = chunks.map((_, i) => `[${i}:a]`).join('');
     const output = join(dir, 'out.mp3');

@@ -3,6 +3,7 @@ import { chunkText } from './chunk';
 import { ProviderError, type Connector, type Lang, type Platform } from './connectors/types';
 import type { Db } from './db';
 import type { Expression } from './expressions';
+import { withCustom } from './providers';
 import { exhaust, getUsed, periodFor, release, reserve, syncUsed, tally, type QuotaKey } from './quota';
 
 export type Candidate = { platform: Platform; voiceId: string };
@@ -17,7 +18,8 @@ export type Connectors = Record<Platform, Connector>;
 type Ready = { connector: Connector; account: NamedAccount; name?: string; key: QuotaKey; cap: number; units: number; remaining: number };
 
 /** Every account of every candidate platform, in the order they should be tried. */
-async function* attempts(db: Db, conns: Connectors, input: RouteInput) {
+async function* attempts(db: Db, builtIn: Connectors, input: RouteInput) {
+  const conns = await withCustom(db, input.userId, builtIn);
   for (const candidate of input.candidates) {
     const accounts = await listAccounts(db, input.userId, candidate.platform);
     if (!accounts.length) yield { candidate, ready: { platform: candidate.platform, reason: 'no_key' } as Skip };
@@ -31,6 +33,7 @@ async function check(db: Db, conns: Connectors, input: RouteInput, c: Candidate,
   const named = name ? { account: name } : {};
   const skip = (reason: SkipReason, short?: number): Skip => ({ platform: c.platform, ...named, reason, ...(short ? { short } : {}) });
   const connector = conns[c.platform];
+  if (!connector) return skip('no_key');
   if (account.keyStatus === 'rejected') return skip('key_rejected');
   if (input.commercial && !account.commercial) return skip('non_commercial');
   const bucket = connector.bucketFor(c.voiceId);

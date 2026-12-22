@@ -13,7 +13,9 @@ export async function api<T = any>(url: string, init?: { method?: string; body?:
   return data as T;
 }
 
-export const NAMES: Record<string, string> = { google: 'Google', cartesia: 'Cartesia', elevenlabs: 'ElevenLabs' };
+const NAMES: Record<string, string> = { google: 'Google', cartesia: 'Cartesia', elevenlabs: 'ElevenLabs' };
+export const platformName = (platform: string) =>
+  NAMES[platform] ?? platform.replace(/^custom-/, '').replace(/(^|-)([a-z])/g, (_, dash, c) => (dash ? ' ' : '') + c.toUpperCase());
 export const number = (n: number) => n.toLocaleString('en-US');
 
 const REASONS: Record<Skip['reason'], string> = {
@@ -26,7 +28,7 @@ const REASONS: Record<Skip['reason'], string> = {
 };
 
 export const describeSkip = (s: Skip) =>
-  `${NAMES[s.platform]}${s.account ? ` (${s.account})` : ''}: ${REASONS[s.reason]}${s.short ? ` (short by ${number(s.short)})` : ''}`;
+  `${platformName(s.platform)}${s.account ? ` (${s.account})` : ''}: ${REASONS[s.reason]}${s.short ? ` (short by ${number(s.short)})` : ''}`;
 
 const BUCKET_NAMES: Record<string, string> = {
   standard_wavenet: 'Standard + WaveNet', standard: 'Standard', wavenet: 'WaveNet', neural2: 'Neural2', chirp3: 'Chirp 3: HD', studio: 'Studio',

@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, bucketName, NAMES } from '../client';
+import { api, bucketName, platformName } from '../client';
 import { Down, Up } from '../icons';
 import { Meter, ModelDetails, type Usage } from '../meter';
 
 type Settings = { limits: Record<string, number>; safety: number; resetDay: number; commercial: boolean };
 type Account = Settings & { slot: number; label: string; keyStatus: string; usage: Usage[] };
-type Item = { platform: string; multi: boolean; defaults: Settings; accounts: Account[] };
+type Custom = { id: string; name: string; baseUrl: string; model: string; voices: string[]; maxChars: number };
+type Item = { platform: string; multi: boolean; defaults: Settings; accounts: Account[]; custom?: Custom };
 type Done = (note: string) => void;
 
 const GUIDES: Record<string, string> = {
@@ -69,6 +70,43 @@ function AccountForm({ item, account, done }: { item: Item; account?: Account; d
   );
 }
 
+function ProviderForm({ provider, done }: { provider?: Custom; done: Done }) {
+  const [form, setForm] = useState({
+    name: provider?.name ?? '', baseUrl: provider?.baseUrl ?? '', model: provider?.model ?? '', voices: provider?.voices.join(', ') ?? '', maxChars: provider?.maxChars ?? 4000,
+  });
+  const [error, setError] = useState('');
+  const field = (key: 'name' | 'baseUrl' | 'model' | 'voices', label: string, placeholder: string) => (
+    <label>{label}<input value={form[key]} placeholder={placeholder} onChange={(e) => setForm({ ...form, [key]: e.target.value })} /></label>
+  );
+
+  async function save() {
+    setError('');
+    try {
+      await api('/api/providers', { method: 'POST', body: { id: provider?.id, ...form } });
+      if (!provider) setForm({ name: '', baseUrl: '', model: '', voices: '', maxChars: 4000 });
+      done('Platform saved.');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+
+  return (
+    <div className="stack" data-testid={provider ? undefined : 'new-platform'}>
+      <div className="row">
+        {!provider && field('name', 'Platform name', 'e.g. OpenAI')}
+        {field('baseUrl', 'Base URL', 'https://api.example.com/v1')}
+      </div>
+      <div className="row">
+        {field('model', 'Model', 'e.g. tts-1')}
+        {field('voices', 'Voices, separated by commas', 'e.g. alloy, nova')}
+      </div>
+      <label className="narrow">Characters per request<input type="number" min={100} max={10000} value={form.maxChars} onChange={(e) => setForm({ ...form, maxChars: Number(e.target.value) })} /></label>
+      <div><button onClick={save}>{provider ? 'Save platform' : 'Add platform'}</button></div>
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function Platform({ item, reload }: { item: Item; reload: () => Promise<void> }) {
   const [adding, setAdding] = useState(false);
   const [note, setNote] = useState('');
@@ -78,18 +116,30 @@ function Platform({ item, reload }: { item: Item; reload: () => Promise<void> })
   const move = (slot: number, step: -1 | 1) =>
     api('/api/platforms', { method: 'PATCH', body: { platform: item.platform, slot, move: step } }).then(() => done('Order saved.')).catch(fail);
   const remove = (account: Account) =>
-    confirm(`Delete the ${NAMES[item.platform]} API key "${account.label}"?`) &&
+    confirm(`Delete the ${platformName(item.platform)} API key "${account.label}"?`) &&
     api(`/api/platforms?platform=${item.platform}&slot=${account.slot}`, { method: 'DELETE' }).then(() => done('Key deleted.')).catch(fail);
 
   return (
     <section className="card stack" data-testid={`platform-${item.platform}`}>
       <div className="head">
-        <h2>{NAMES[item.platform]}</h2>
+        <h2>{platformName(item.platform)}</h2>
         {item.multi && item.accounts.length > 0 && (
           <button className="plain" onClick={() => setAdding(!adding)}>{adding ? 'Cancel' : 'Add account'}</button>
         )}
       </div>
-      <details><summary>How to get a key</summary><p className="muted">{GUIDES[item.platform]}</p></details>
+      {item.custom ? (
+        <details>
+          <summary>Platform settings</summary>
+          <div className="stack">
+            <ProviderForm provider={item.custom} done={done} />
+            <div>
+              <button className="plain danger" onClick={() => confirm(`Remove the platform ${platformName(item.platform)} and its keys?`) && api(`/api/providers?id=${item.platform}`, { method: 'DELETE' }).then(() => reload()).catch(fail)}>Remove platform</button>
+            </div>
+          </div>
+        </details>
+      ) : (
+        <details><summary>How to get a key</summary><p className="muted">{GUIDES[item.platform]}</p></details>
+      )}
 
       {item.accounts.map((account, i) => (
         <div className="account stack" key={account.slot}>
@@ -146,6 +196,11 @@ export default function Platforms() {
       <h1>Platforms</h1>
       <p className="muted">This app tracks your remaining quota itself. Usage outside this app is not counted unless the platform reports it. Check the default quota numbers against each platform's official page.</p>
       {items.map((item) => <Platform key={item.platform} item={item} reload={load} />)}
+      <section className="card stack">
+        <h2>Add a platform</h2>
+        <p className="muted">For any service with OpenAI's speech API (POST /audio/speech). Add it here, then save its API key. If the server needs no key, type any word. Its quota is counted only by this app, from the limit you set, and whether it is free or speaks Indonesian depends on the service.</p>
+        <ProviderForm done={() => load()} />
+      </section>
       <ApiToken />
     </>
   );

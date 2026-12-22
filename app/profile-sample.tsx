@@ -1,6 +1,6 @@
 'use client';
 import type { Candidate } from '@/lib/router';
-import { NAMES } from './client';
+import { platformName } from './client';
 import { Play } from './icons';
 import { useSample } from './use-sample';
 
@@ -15,7 +15,7 @@ export function ProfileSample({ voices, lang, expression, onSpent }: Props) {
       <div className="row">
         {voices.map(({ platform, voiceId }) => (
           <button key={platform} type="button" className="plain with-icon" disabled={busy} onClick={() => play({ platform, voiceId, lang, expression })}>
-            <Play /> Play {NAMES[platform]} sample
+            <Play /> Play {platformName(platform)} sample
           </button>
         ))}
       </div>

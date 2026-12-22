@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { PLATFORMS } from './connectors';
 import type { Lang } from './connectors/types';
 import type { Db } from './db';
+import { listProviders } from './providers';
 import type { Candidate } from './router';
 
 export type Profile = { id: string; name: string; lang: Lang; voices: Candidate[] };
@@ -11,7 +12,8 @@ export async function saveProfile(db: Db, userId: string, p: Omit<Profile, 'id'>
   if (!name || name.length > 60) throw new Error('Profile name is required (60 characters at most)');
   if (p.lang !== 'id' && p.lang !== 'en') throw new Error('Language must be id or en');
   if (!p.voices?.length) throw new Error('Choose at least one voice');
-  if (!p.voices.every((v) => PLATFORMS.includes(v.platform) && v.voiceId)) throw new Error('Invalid voice selection');
+  const known: string[] = [...PLATFORMS, ...(await listProviders(db, userId)).map((c) => c.id)];
+  if (!p.voices.every((v) => known.includes(v.platform) && v.voiceId)) throw new Error('Invalid voice selection');
   if (new Set(p.voices.map((v) => v.platform)).size !== p.voices.length) throw new Error('Each platform can only be chosen once');
 
   const voices = JSON.stringify(p.voices.map(({ platform, voiceId }) => ({ platform, voiceId })));

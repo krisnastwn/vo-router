@@ -1,7 +1,10 @@
 import type { Measure } from '../chunk';
 import type { Expression } from '../expressions';
 
-export type Platform = 'google' | 'cartesia' | 'elevenlabs';
+export type BuiltIn = 'google' | 'cartesia' | 'elevenlabs';
+/** A platform the user added. */
+export type CustomPlatform = `custom-${string}`;
+export type Platform = BuiltIn | CustomPlatform;
 export type Lang = 'id' | 'en';
 export type Voice = { id: string; name: string; lang: Lang; previewUrl?: string };
 export type SynthInput = { text: string; voiceId: string; lang: Lang; expression?: Expression };

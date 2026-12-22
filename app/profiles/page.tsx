@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Voice } from '@/lib/connectors/types';
 import type { Profile } from '@/lib/profiles';
 import type { Candidate } from '@/lib/router';
-import { api, NAMES } from '../client';
+import { api, platformName } from '../client';
 import { Close, Down, Play, Up } from '../icons';
 
 const empty = { id: undefined as string | undefined, name: '', lang: 'id' as 'id' | 'en', voices: [] as Candidate[] };
@@ -89,8 +89,8 @@ export default function Profiles() {
             <label>
               Voice {i + 1}
               <select aria-label={`Voice ${i + 1}`} value={v.voiceId} onChange={(e) => setVoices(form.voices.map((x, j) => (j === i ? { ...x, voiceId: e.target.value } : x)))}>
-                <option value="">{NAMES[v.platform]}: choose a voice…</option>
-                {(lists[listKey(v.platform)] ?? []).map((voice) => <option key={voice.id} value={voice.id}>{NAMES[v.platform]}: {voice.name}</option>)}
+                <option value="">{platformName(v.platform)}: choose a voice…</option>
+                {(lists[listKey(v.platform)] ?? []).map((voice) => <option key={voice.id} value={voice.id}>{platformName(v.platform)}: {voice.name}</option>)}
               </select>
             </label>
             <label style={{ flex: 0 }}>
@@ -110,7 +110,7 @@ export default function Profiles() {
             <label>
               Change the last row's platform
               <select value={form.voices.at(-1)!.platform} onChange={(e) => setVoices([...form.voices.slice(0, -1), { platform: e.target.value as Candidate['platform'], voiceId: '' }])}>
-                {[form.voices.at(-1)!.platform, ...unused].map((p) => <option key={p} value={p}>{NAMES[p]}</option>)}
+                {[form.voices.at(-1)!.platform, ...unused].map((p) => <option key={p} value={p}>{platformName(p)}</option>)}
               </select>
             </label>
           )}
@@ -123,7 +123,7 @@ export default function Profiles() {
         {profiles.map((p) => (
           <li className="card row" key={p.id}>
             <span style={{ flex: 1 }}>
-              <strong>{p.name}</strong> <span className="muted">{p.lang === 'id' ? 'Indonesian' : 'English'} · {p.voices.map((v) => NAMES[v.platform]).join(' → ')}</span>
+              <strong>{p.name}</strong> <span className="muted">{p.lang === 'id' ? 'Indonesian' : 'English'} · {p.voices.map((v) => platformName(v.platform)).join(' → ')}</span>
             </span>
             <button className="plain" onClick={() => setForm({ id: p.id, name: p.name, lang: p.lang, voices: p.voices })}>Edit</button>
             <button className="plain" onClick={() => confirm(`Delete profile ${p.name}?`) && api(`/api/profiles?id=${p.id}`, { method: 'DELETE' }).then(load)}>Delete</button>

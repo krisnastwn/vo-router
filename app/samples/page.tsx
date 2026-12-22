@@ -2,11 +2,11 @@
 import { useEffect, useState } from 'react';
 import type { Lang, Platform, Voice } from '@/lib/connectors/types';
 import { voicesByModel } from '@/lib/models';
-import { api, NAMES } from '../client';
+import { api, platformName } from '../client';
 import { Play } from '../icons';
 import { useSample } from '../use-sample';
 
-type Item = { platform: Platform; hasKey: boolean };
+type Item = { platform: Platform; hasKey: boolean; custom?: { model: string } };
 
 function Model({ platform, lang, label, voices }: { platform: Platform; lang: Lang; label: string; voices: Voice[] }) {
   const [voiceId, setVoiceId] = useState(voices[0]?.id ?? '');
@@ -21,12 +21,12 @@ function Model({ platform, lang, label, voices }: { platform: Platform; lang: La
       <div className="row">
         <label>
           Voice
-          <select aria-label={`${NAMES[platform]} ${label} voice`} value={voiceId} onChange={(e) => { setVoiceId(e.target.value); show(''); }}>
+          <select aria-label={`${platformName(platform)} ${label} voice`} value={voiceId} onChange={(e) => { setVoiceId(e.target.value); show(''); }}>
             {voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </label>
         {voice.previewUrl && <button type="button" className="plain with-icon" onClick={() => show(voice.previewUrl!)}><Play /> Free preview</button>}
-        <button type="button" className="with-icon" disabled={busy} onClick={() => play({ platform, voiceId, lang })} aria-label={`Play ${NAMES[platform]} ${label} sample`}>
+        <button type="button" className="with-icon" disabled={busy} onClick={() => play({ platform, voiceId, lang })} aria-label={`Play ${platformName(platform)} ${label} sample`}>
           <Play /> {busy ? 'Creating…' : 'Play sample'}
         </button>
       </div>
@@ -51,12 +51,12 @@ function PlatformSamples({ item, lang }: { item: Item; lang: Lang }) {
 
   return (
     <section className="card stack" data-testid={`samples-${item.platform}`}>
-      <h2>{NAMES[item.platform]}</h2>
+      <h2>{platformName(item.platform)}</h2>
       {item.platform === 'elevenlabs' && <p className="muted">A free preview comes from ElevenLabs and may be in another language.</p>}
       {!item.hasKey && <p className="muted">Not set up. <a href="/platforms">Add an API key</a></p>}
       {error && <p className="error" role="alert">{error}</p>}
       {item.hasKey && !voices && !error && <p className="muted">Loading voices…</p>}
-      {voices && voicesByModel(item.platform, voices).map((m) => <Model key={m.label} platform={item.platform} lang={lang} label={m.label} voices={m.voices} />)}
+      {voices && voicesByModel(item.platform, voices, item.custom?.model).map((m) => <Model key={m.label} platform={item.platform} lang={lang} label={m.label} voices={m.voices} />)}
     </section>
   );
 }

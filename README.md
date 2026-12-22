@@ -77,6 +77,12 @@ For other MCP clients that read a JSON configuration:
 
 Optional settings: `VO_URL` (default `http://localhost:3000`, must be `https` for another machine) and `VO_OUTPUT_DIR` (default `~/Downloads`).
 
+## Other platforms
+
+On the **Platforms** page you can add any service with OpenAI's speech API (`POST {base URL}/audio/speech`): give it a name, base URL, model and voice names, then save a key. It is then used like the built-in platforms, as `custom-<name>` in the API.
+
+Addresses must be `https` and public. To use a server on your own computer or network (such as a local Kokoro), set `ALLOW_PRIVATE_PROVIDERS=true`. Do this only on an installation that only you can sign up to, because it lets users make the app call internal addresses.
+
 ## Quota notes
 
 - Quota is tracked per user. Two users (or two accounts) sharing one Google project are counted separately, so together they can exceed the free quota. Use one key per project and set a budget alert.

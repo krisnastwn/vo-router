@@ -21,7 +21,7 @@ const TOOLS = [
         profile: { type: 'string', description: 'Voice profile name' },
         text: { type: 'string', description: 'The script to read' },
         expression: { type: 'string', enum: ['normal', 'cheerful', 'calm', 'energetic', 'sad'], description: 'Delivery style. The effect differs per platform.' },
-        platform: { type: 'string', enum: ['google', 'cartesia', 'elevenlabs'], description: 'Use only this platform. Leave out to switch automatically when quota runs out.' },
+        platform: { type: 'string', description: 'Use only this platform, as list_profiles names it (google, cartesia, elevenlabs or custom-<name>). Leave out to switch automatically when quota runs out.' },
         commercial: { type: 'boolean', description: 'Use only plans that allow commercial use' },
       },
       required: ['profile', 'text'],

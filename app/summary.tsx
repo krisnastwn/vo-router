@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, bucketName, NAMES, number } from './client';
+import { api, bucketName, platformName, number } from './client';
 import { Meter, ModelDetails, type Usage } from './meter';
 type Item = { platform: string; accounts: { label: string; keyStatus: string; usage: Usage[] }[] };
 
@@ -22,7 +22,7 @@ export function Summary({ refresh }: { refresh: unknown }) {
         });
         return (
           <section className="card tile" key={platform}>
-            <h2>{NAMES[platform]}</h2>
+            <h2>{platformName(platform)}</h2>
             {!usable.length && <p className="muted">{accounts.length ? 'API key rejected.' : 'Not set up.'} <a href="/platforms">{accounts.length ? 'Fix' : 'Set up'}</a></p>}
             {totals.map((t) => <Meter key={t.bucket} label={bucketName(t.bucket)} used={t.used} cap={t.cap} />)}
             <ModelDetails usage={totals} />

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { Skip } from '@/lib/router';
-import { api, describeSkip, NAMES, number } from '../client';
+import { api, describeSkip, platformName, number } from '../client';
 
 type Item = { id: string; platform: string; account: string | null; units: number; skips: Skip[]; createdAt: string; hasAudio: boolean };
 
@@ -17,7 +17,7 @@ export default function History() {
       <ul>
         {items?.map((item) => (
           <li className="card stack" key={item.id}>
-            <strong>{NAMES[item.platform]}{item.account ? ` · ${item.account}` : ''}</strong> <span className="muted">{number(item.units)} characters · {new Date(item.createdAt).toLocaleString('en-US')}</span>
+            <strong>{platformName(item.platform)}{item.account ? ` · ${item.account}` : ''}</strong> <span className="muted">{number(item.units)} characters · {new Date(item.createdAt).toLocaleString('en-US')}</span>
             {item.skips.map((s, i) => <div key={i} className="muted">Skipped — {describeSkip(s)}</div>)}
             {item.hasAudio ? (
               <>

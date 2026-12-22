@@ -79,4 +79,16 @@ ALTER TABLE generations ADD COLUMN IF NOT EXISTS account text;
 INSERT INTO quota_usage (user_id, platform, slot, bucket, period_start, used)
 SELECT user_id, platform, slot, 'standard_wavenet', period_start, sum(used) FROM quota_usage
 WHERE platform = 'google' AND bucket IN ('standard', 'wavenet') GROUP BY user_id, platform, slot, period_start
-ON CONFLICT DO NOTHING
+ON CONFLICT DO NOTHING;
+-- Platforms the user added: any service with OpenAI's speech API.
+CREATE TABLE IF NOT EXISTS custom_providers (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  id text NOT NULL,
+  name text NOT NULL,
+  base_url text NOT NULL,
+  model text NOT NULL,
+  voices jsonb NOT NULL,
+  max_chars integer NOT NULL,
+  PRIMARY KEY (user_id, id)
+);
+ALTER TABLE custom_providers ENABLE ROW LEVEL SECURITY
