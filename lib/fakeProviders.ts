@@ -23,6 +23,7 @@ export function fakeConnectors(): Connectors {
     shared: { standard_wavenet: ['standard', 'wavenet'] },
     bucketFor: () => 'standard_wavenet',
     modelFor: () => 'wavenet',
+    listVoices: async (_key, lang) => [{ id: `${lang}-XX-Wavenet-A`, name: `Sample voice google`, lang }],
   };
   return { ...Object.fromEntries(PLATFORMS.map((p) => [p, fake(p)])), google } as Connectors;
 }

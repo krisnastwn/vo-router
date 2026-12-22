@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api, bucketName, NAMES } from '../client';
+import { Down, Up } from '../icons';
 import { Meter, ModelDetails, type Usage } from '../meter';
 
 type Settings = { limits: Record<string, number>; safety: number; resetDay: number; commercial: boolean };
@@ -97,8 +98,8 @@ function Platform({ item, reload }: { item: Item; reload: () => Promise<void> })
             {account.keyStatus === 'rejected' && <span className="pill bad">Key rejected — save a new one</span>}
             {item.accounts.length > 1 && (
               <>
-                <button className="plain icon" title="Move up" disabled={i === 0} onClick={() => move(account.slot, -1)}>↑</button>
-                <button className="plain icon" title="Move down" disabled={i === item.accounts.length - 1} onClick={() => move(account.slot, 1)}>↓</button>
+                <button className="plain icon" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => move(account.slot, -1)}><Up /></button>
+                <button className="plain icon" title="Move down" aria-label="Move down" disabled={i === item.accounts.length - 1} onClick={() => move(account.slot, 1)}><Down /></button>
               </>
             )}
             <button className="plain danger" onClick={() => remove(account)}>Delete key</button>
