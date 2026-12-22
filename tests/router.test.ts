@@ -27,7 +27,7 @@ const input = (text: string, over: Partial<RouteInput> = {}): RouteInput => ({
 const conns = (cartesia = fakeConnector('cartesia'), google = fakeConnector('google')) =>
   ({ cartesia, google, elevenlabs: fakeConnector('elevenlabs') });
 // Dua potongan bila ukuran potongan 10.
-const two = 'Satu dua. Tiga empat.';
+const two = 'Satu dua. Tiga lima.';
 
 it('melewati yang kurang dan memakai pasangan berikutnya', async () => {
   await account('cartesia', 1000);
@@ -53,8 +53,8 @@ it('gagal di potongan kedua mengulang seluruh naskah di platform berikutnya', as
   const c = conns(fakeConnector('cartesia', { size: 10, failAt: 2 }), fakeConnector('google', { size: 10 }));
   const r = await route(db, c, input(two));
   if (!r.ok) throw new Error('harus berhasil');
-  expect(r.chunks.map(String)).toEqual(['google:Satu dua.', 'google:Tiga empat.']);
-  expect(await used('cartesia')).toBe('Satu dua.'.length + 'Tiga empat.'.length);
+  expect(r.chunks.map(String)).toEqual(['google:Satu dua.', 'google:Tiga lima.']);
+  expect(await used('cartesia')).toBe('Satu dua.'.length + 'Tiga lima.'.length);
   expect(await used('google')).toBe(two.length);
 });
 
