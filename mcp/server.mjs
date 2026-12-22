@@ -21,6 +21,7 @@ const TOOLS = [
         profile: { type: 'string', description: 'Voice profile name' },
         text: { type: 'string', description: 'The script to read' },
         expression: { type: 'string', enum: ['normal', 'cheerful', 'calm', 'energetic', 'sad'], description: 'Delivery style. The effect differs per platform.' },
+        platform: { type: 'string', enum: ['google', 'cartesia', 'elevenlabs'], description: 'Use only this platform. Leave out to switch automatically when quota runs out.' },
         commercial: { type: 'boolean', description: 'Use only plans that allow commercial use' },
       },
       required: ['profile', 'text'],
@@ -52,7 +53,7 @@ async function run(name, args) {
   if (name === 'generate_voiceover') {
     const res = await api('/v1/audio/speech', {
       method: 'POST',
-      body: JSON.stringify({ voice: args.profile, input: args.text, commercial: args.commercial, expression: args.expression }),
+      body: JSON.stringify({ voice: args.profile, input: args.text, commercial: args.commercial, expression: args.expression, platform: args.platform }),
     });
     // The file name is made here, so a tool argument can never choose where the file is written.
     const folder = resolve(process.env.VO_OUTPUT_DIR || join(homedir(), 'Downloads'));
