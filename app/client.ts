@@ -27,3 +27,8 @@ const REASONS: Record<Skip['reason'], string> = {
 
 export const describeSkip = (s: Skip) =>
   `${NAMES[s.platform]}${s.account ? ` (${s.account})` : ''}: ${REASONS[s.reason]}${s.short ? ` (short by ${number(s.short)})` : ''}`;
+
+const BUCKET_NAMES: Record<string, string> = {
+  standard_wavenet: 'Standard + WaveNet', standard: 'Standard', wavenet: 'WaveNet', neural2: 'Neural2', chirp3: 'Chirp 3: HD', studio: 'Studio',
+};
+export const bucketName = (bucket: string) => BUCKET_NAMES[bucket] ?? (bucket === 'default' ? 'This period' : bucket);

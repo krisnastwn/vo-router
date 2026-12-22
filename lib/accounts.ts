@@ -1,3 +1,4 @@
+import { GOOGLE_SHARED } from './connectors/google';
 import type { Platform } from './connectors/types';
 import { decryptSecret, encryptSecret } from './crypto';
 import type { Db } from './db';
@@ -16,12 +17,24 @@ function validate(a: AccountSettings) {
   if (!Object.values(a.limits).every((n) => Number.isInteger(n) && n >= 0)) throw new Error('Quota limits must be non-negative integers');
 }
 
+/** Limits saved per model before a quota became shared: keep the lowest of them. */
+function mergeLimits(platform: Platform, saved: Record<string, number>): Record<string, number> {
+  if (platform !== 'google') return saved;
+  const limits = { ...saved };
+  for (const [pool, models] of Object.entries(GOOGLE_SHARED)) {
+    const old = models.filter((m) => m in limits).map((m) => limits[m]);
+    for (const m of models) delete limits[m];
+    if (old.length && !(pool in limits)) limits[pool] = Math.min(...old);
+  }
+  return limits;
+}
+
 export async function listAccounts(db: Db, userId: string, platform: Platform): Promise<NamedAccount[]> {
   const { rows } = await db.query('SELECT * FROM platform_accounts WHERE user_id = $1 AND platform = $2 ORDER BY position, slot', [userId, platform]);
   return rows.map((r) => ({
     slot: r.slot, label: r.label,
     key: decryptSecret(r.key_enc, aad(userId, platform, r.slot)),
-    limits: r.limits, safety: r.safety, resetDay: r.reset_day, commercial: r.commercial, keyStatus: r.key_status,
+    limits: mergeLimits(platform, r.limits), safety: r.safety, resetDay: r.reset_day, commercial: r.commercial, keyStatus: r.key_status,
   }));
 }
 

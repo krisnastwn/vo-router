@@ -28,11 +28,16 @@ export const GET = handler(async (req) => {
           const limits = { ...defaults.limits, ...account.limits };
           const periodStart = periodFor(platform, new Date(), account.resetDay);
           const usage = await Promise.all(
-            Object.entries(limits).map(async ([bucket, limit]) => ({
-              bucket,
-              used: await getUsed(store, { userId, platform, slot: account.slot, bucket, periodStart }),
-              cap: Math.floor(limit * account.safety),
-            })),
+            Object.entries(limits).map(async ([bucket, limit]) => {
+              const used = (name: string) => getUsed(store, { userId, platform, slot: account.slot, bucket: name, periodStart });
+              const models = conns[platform].shared?.[bucket];
+              return {
+                bucket,
+                used: await used(bucket),
+                cap: Math.floor(limit * account.safety),
+                ...(models ? { models: await Promise.all(models.map(async (model) => ({ model, used: await used(model) }))) } : {}),
+              };
+            }),
           );
           return { ...account, limits, usage };
         }),

@@ -54,6 +54,12 @@ export async function syncUsed(db: Db, k: QuotaKey, used: number): Promise<void>
   await db.query(`UPDATE quota_usage SET used = GREATEST(used, $6::bigint) WHERE ${WHERE}`, [...params(k), Math.round(used)]);
 }
 
+/** Counts usage without a cap: the per-model detail of a shared quota. */
+export async function tally(db: Db, k: QuotaKey, units: number): Promise<void> {
+  await ensureRow(db, k);
+  await db.query(`UPDATE quota_usage SET used = used + $6::bigint WHERE ${WHERE}`, [...params(k), units]);
+}
+
 export const exhaust = (db: Db, k: QuotaKey, cap: number) => syncUsed(db, k, cap);
 
 export async function getUsed(db: Db, k: QuotaKey): Promise<number> {

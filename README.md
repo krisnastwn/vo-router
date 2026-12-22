@@ -61,6 +61,7 @@ The optional `commercial` field must be a boolean (`true`/`false`); it defaults 
 
 - Quota is tracked per user. Two users (or two accounts) sharing one Google project are counted separately, so together they can exceed the free quota. Use one key per project and set a budget alert.
 - Google quota follows the calendar month in Pacific time.
+- Google Standard and WaveNet voices share one quota here, because Google bills them under the same SKU. The **Details** button shows the usage of each model.
 
 ## Tests
 

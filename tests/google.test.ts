@@ -5,8 +5,9 @@ import { fakeFetch } from './fakeFetch';
 it('buckets follow the voice type; voices without free quota are refused', () => {
   const g = googleConnector();
   expect(g.bucketFor('id-ID-Chirp3-HD-Kore')).toBe('chirp3');
-  expect(g.bucketFor('id-ID-Wavenet-A')).toBe('wavenet');
-  expect(g.bucketFor('en-US-Standard-B')).toBe('standard');
+  expect(g.bucketFor('id-ID-Wavenet-A')).toBe('standard_wavenet');
+  expect(g.modelFor?.('id-ID-Wavenet-A')).toBe('wavenet');
+  expect(g.bucketFor('en-US-Standard-B')).toBe('standard_wavenet');
   expect(g.bucketFor('Kore')).toBeNull();
   expect(g.cost('a😀 b')).toBe(4);
 });

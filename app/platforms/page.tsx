@@ -1,8 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, NAMES } from '../client';
-import { Meter } from '../meter';
-import type { Usage } from '../summary';
+import { api, bucketName, NAMES } from '../client';
+import { Meter, ModelDetails, type Usage } from '../meter';
 
 type Settings = { limits: Record<string, number>; safety: number; resetDay: number; commercial: boolean };
 type Account = Settings & { slot: number; label: string; keyStatus: string; usage: Usage[] };
@@ -47,7 +46,7 @@ function AccountForm({ item, account, done }: { item: Item; account?: Account; d
         <div className="row">
           {Object.entries(form.limits).map(([bucket, limit]) => (
             <label key={bucket}>
-              Quota {bucket === 'default' ? 'per month' : bucket}
+              Quota {bucket === 'default' ? 'per month' : bucketName(bucket)}
               <input type="number" min={0} value={limit} onChange={(e) => setForm({ ...form, limits: { ...form.limits, [bucket]: Number(e.target.value) } })} />
             </label>
           ))}
@@ -104,7 +103,8 @@ function Platform({ item, reload }: { item: Item; reload: () => Promise<void> })
             )}
             <button className="plain danger" onClick={() => remove(account)}>Delete key</button>
           </div>
-          {account.usage.map((u) => <Meter key={u.bucket} label={u.bucket === 'default' ? 'This period' : u.bucket} used={u.used} cap={u.cap} />)}
+          {account.usage.map((u) => <Meter key={u.bucket} label={bucketName(u.bucket)} used={u.used} cap={u.cap} />)}
+          <ModelDetails usage={account.usage} />
           <details open={account.keyStatus === 'rejected'}>
             <summary>Edit</summary>
             <AccountForm item={item} account={account} done={done} />

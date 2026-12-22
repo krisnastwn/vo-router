@@ -84,6 +84,10 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await shot('5-history');
     await page.goto(`${BASE}/`);
     await page.getByRole('heading', { name: 'Google' }).waitFor();
+    await page.getByRole('button', { name: 'Details' }).click();
+    await page.getByRole('row', { name: /WaveNet \(shared\) 28 17,972/ }).waitFor();
+    await page.getByRole('row', { name: /Neural2 0 4,500/ }).waitFor();
+    await shot('8-details');
     await page.emulateMedia({ colorScheme: 'dark' });
     await shot('6-dark');
     await page.setViewportSize({ width: 390, height: 844 });

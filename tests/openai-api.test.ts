@@ -13,7 +13,7 @@ beforeAll(async () => {
   (globalThis as any).voDb = Promise.resolve(db);
   const userId = await register(db, 'a@x.test', 'secret-123');
   token = await createApiToken(db, userId);
-  await saveAccount(db, userId, 'google', { key: 'k', limits: { default: 100 }, safety: 0.9, resetDay: 1, commercial: true });
+  await saveAccount(db, userId, 'google', { key: 'k', limits: { standard_wavenet: 100 }, safety: 0.9, resetDay: 1, commercial: true });
   await saveProfile(db, userId, { name: 'Narrator', lang: 'id', voices: [{ platform: 'google', voiceId: 'g' }] });
 });
 

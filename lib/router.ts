@@ -2,7 +2,7 @@ import { listAccounts, setKeyStatus, type NamedAccount } from './accounts';
 import { chunkText } from './chunk';
 import { ProviderError, type Connector, type Lang, type Platform } from './connectors/types';
 import type { Db } from './db';
-import { exhaust, getUsed, periodFor, release, reserve, syncUsed, type QuotaKey } from './quota';
+import { exhaust, getUsed, periodFor, release, reserve, syncUsed, tally, type QuotaKey } from './quota';
 
 export type Candidate = { platform: Platform; voiceId: string };
 export type SkipReason = 'no_key' | 'key_rejected' | 'non_commercial' | 'unsupported_voice' | 'insufficient' | 'failed';
@@ -75,20 +75,27 @@ export async function route(db: Db, conns: Connectors, input: RouteInput): Promi
     const chunks: Buffer[] = [];
     let billed = 0;
     let current = '';
+    const model = connector.modelFor?.(candidate.voiceId);
+    const countModel = async () => {
+      if (model && model !== key.bucket && billed > 0) await tally(db, { ...key, bucket: model }, billed);
+    };
     try {
       for (current of chunkText(input.text, connector.maxChunk.size, connector.maxChunk.measure)) {
         chunks.push(await connector.synthesize(account.key, { text: current, voiceId: candidate.voiceId, lang: input.lang }));
         billed += connector.cost(current);
       }
+      await countModel();
       return { ok: true, used: candidate, ...named, units, chunks, skips };
     } catch (error) {
       if (!(error instanceof ProviderError)) {
         await release(db, key, units - billed);
+        await countModel();
         throw error;
       }
       // A failed chunk counts as billed only when the cause is unclear.
       if (error.kind === 'other') billed += connector.cost(current);
       await release(db, key, units - billed);
+      await countModel();
       if (error.kind === 'auth') await setKeyStatus(db, input.userId, candidate.platform, 'rejected', account.slot);
       if (error.kind === 'quota') await exhaust(db, key, cap);
       skips.push({ platform: candidate.platform, ...named, reason: 'failed' });

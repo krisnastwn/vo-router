@@ -74,4 +74,9 @@ ALTER TABLE platform_accounts DROP CONSTRAINT IF EXISTS platform_accounts_pkey;
 ALTER TABLE quota_usage ADD COLUMN IF NOT EXISTS slot integer NOT NULL DEFAULT 1;
 CREATE UNIQUE INDEX IF NOT EXISTS quota_usage_slot ON quota_usage (user_id, platform, slot, bucket, period_start);
 ALTER TABLE quota_usage DROP CONSTRAINT IF EXISTS quota_usage_pkey;
-ALTER TABLE generations ADD COLUMN IF NOT EXISTS account text
+ALTER TABLE generations ADD COLUMN IF NOT EXISTS account text;
+-- Standard and WaveNet share one quota. Seeds it from the per-model counts and does nothing once it exists.
+INSERT INTO quota_usage (user_id, platform, slot, bucket, period_start, used)
+SELECT user_id, platform, slot, 'standard_wavenet', period_start, sum(used) FROM quota_usage
+WHERE platform = 'google' AND bucket IN ('standard', 'wavenet') GROUP BY user_id, platform, slot, period_start
+ON CONFLICT DO NOTHING

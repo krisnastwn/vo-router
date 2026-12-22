@@ -19,6 +19,9 @@ export interface Connector {
   defaultLimits: Record<string, number>;
   /** null: this voice has no free quota and must not be used. */
   bucketFor(voiceId: string): string | null;
+  /** Buckets shared by several models; usage is also counted per model under the model's name. */
+  shared?: Record<string, string[]>;
+  modelFor?(voiceId: string): string | null;
   cost(text: string): number;
   listVoices(key: string, lang: Lang): Promise<Voice[]>;
   synthesize(key: string, input: SynthInput): Promise<Buffer>;

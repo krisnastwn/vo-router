@@ -17,5 +17,12 @@ export function fakeConnectors(): Connectors {
     listVoices: async (_key, lang) => [{ id: `${platform}-${lang}`, name: `Sample voice ${platform}`, lang }],
     synthesize: async () => tone(),
   });
-  return Object.fromEntries(PLATFORMS.map((p) => [p, fake(p)])) as Connectors;
+  const google: Connector = {
+    ...fake('google'),
+    defaultLimits: { standard_wavenet: 20_000, neural2: 5_000 },
+    shared: { standard_wavenet: ['standard', 'wavenet'] },
+    bucketFor: () => 'standard_wavenet',
+    modelFor: () => 'wavenet',
+  };
+  return { ...Object.fromEntries(PLATFORMS.map((p) => [p, fake(p)])), google } as Connectors;
 }
