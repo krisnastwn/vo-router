@@ -11,7 +11,7 @@ describe.runIf(process.env.E2E === '1')('alur web', () => {
 
   beforeAll(async () => {
     server = spawn('npx', ['next', 'start', '-p', '3123'], {
-      env: { ...process.env, NODE_ENV: 'production', FAKE_PROVIDERS: '1', E2E: '1', DATABASE_URL: '' },
+      env: { ...process.env, NODE_ENV: 'production', FAKE_PROVIDERS: '1', E2E: '1', DATABASE_URL: process.env.E2E_DATABASE_URL ?? '' },
       detached: true,
       stdio: 'inherit',
     });
