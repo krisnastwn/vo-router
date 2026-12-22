@@ -68,6 +68,13 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     expect(listed).not.toContain('SECRET-');
     await shot('2-platforms');
 
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Create token' }).click();
+    const token = await page.getByLabel('API token').inputValue();
+    await page.getByRole('button', { name: 'Copy' }).click();
+    await page.getByText('Copied.').waitFor();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(token);
+
     const form = page.getByTestId('new-platform');
     await form.getByLabel('Platform name').fill('My Server');
     await form.getByLabel('Base URL').fill('http://127.0.0.1:3124/v1');

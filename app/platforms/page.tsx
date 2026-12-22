@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, bucketName, platformName } from '../client';
 import { Down, Up } from '../icons';
 import { Meter, ModelDetails, type Usage } from '../meter';
@@ -171,7 +171,19 @@ function Platform({ item, reload }: { item: Item; reload: () => Promise<void> })
 
 function ApiToken() {
   const [token, setToken] = useState('');
+  const field = useRef<HTMLInputElement>(null);
   const [note, setNote] = useState('');
+  // The clipboard is only there over HTTPS or on localhost, so select the text as the fallback.
+  async function copy(input: HTMLInputElement) {
+    try {
+      await navigator.clipboard.writeText(token);
+      setNote('Copied.');
+    } catch {
+      input.select();
+      setNote('Could not copy. The token is selected, so copy it by hand.');
+    }
+  }
+
   return (
     <section className="card stack">
       <h2>API token</h2>
@@ -179,7 +191,12 @@ function ApiToken() {
         <button onClick={() => api('/api/tokens', { method: 'POST' }).then((d) => { setToken(d.token); setNote('Copy it now; the token will not be shown again.'); })}>Create token</button>
         <button className="plain danger" onClick={() => confirm('Revoke all tokens?') && api('/api/tokens', { method: 'DELETE' }).then(() => { setToken(''); setNote('All tokens revoked.'); })}>Revoke all</button>
       </div>
-      {token && <input readOnly aria-label="API token" value={token} onFocus={(e) => e.target.select()} />}
+      {token && (
+        <div className="token-row">
+          <input readOnly aria-label="API token" value={token} ref={field} onFocus={(e) => e.target.select()} />
+          <button type="button" className="plain" onClick={() => copy(field.current!)}>Copy</button>
+        </div>
+      )}
       {note && <p role="status">{note}</p>}
     </section>
   );
