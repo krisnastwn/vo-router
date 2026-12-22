@@ -1,0 +1,29 @@
+'use client';
+import type { Skip } from '@/lib/router';
+
+export async function api<T = any>(url: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  const res = await fetch(url, {
+    method: init?.method,
+    headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+    body: init?.body ? JSON.stringify(init.body) : undefined,
+  });
+  if (res.status === 401 && !location.pathname.startsWith('/login')) location.href = '/login';
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok && !data.ok && data.error !== 'no_capacity') throw new Error(data.error ?? 'Permintaan gagal');
+  return data as T;
+}
+
+export const NAMES: Record<string, string> = { google: 'Google', cartesia: 'Cartesia', elevenlabs: 'ElevenLabs' };
+export const number = (n: number) => n.toLocaleString('id-ID');
+
+const REASONS: Record<Skip['reason'], string> = {
+  no_key: 'API key belum diisi',
+  key_rejected: 'API key ditolak, simpan key baru',
+  non_commercial: 'paketnya non-komersial',
+  unsupported_voice: 'suara ini tidak punya jatah gratis',
+  insufficient: 'kuota tidak cukup',
+  failed: 'gagal saat memproses',
+};
+
+export const describeSkip = (s: Skip) =>
+  `${NAMES[s.platform]}: ${REASONS[s.reason]}${s.short ? ` (kurang ${number(s.short)})` : ''}`;
