@@ -101,6 +101,7 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await page.getByRole('button', { name: 'Switch to light theme' }).waitFor();
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
     await page.getByRole('heading', { name: 'Google' }).waitFor();
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
     await shot('6-dark');
     await page.goto(`${BASE}/samples`);
     await page.getByRole('button', { name: 'Play Google WaveNet sample' }).click();

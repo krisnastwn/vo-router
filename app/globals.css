@@ -7,10 +7,10 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f172a; --card: #1b2336; --ink: #f8fafc; --muted: #94a3b8; --line: #334155; --track: #272f42;
-  --accent: #22c55e; --accent-ink: #0f172a; --accent-soft: #14352b;
+  --bg: #000; --card: #0a0a0a; --ink: #f5f5f5; --muted: #a1a1a1; --line: #262626; --track: #1f1f1f;
+  --accent: #22c55e; --accent-ink: #000; --accent-soft: #0f2a1a;
   --ok: #22c55e; --warn: #fbbf24; --danger: #f87171;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1a1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--font-sans), system-ui, sans-serif; display: flex; min-height: 100vh; }
