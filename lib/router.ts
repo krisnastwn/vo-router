@@ -2,13 +2,14 @@ import { listAccounts, setKeyStatus, type NamedAccount } from './accounts';
 import { chunkText } from './chunk';
 import { ProviderError, type Connector, type Lang, type Platform } from './connectors/types';
 import type { Db } from './db';
+import type { Expression } from './expressions';
 import { exhaust, getUsed, periodFor, release, reserve, syncUsed, tally, type QuotaKey } from './quota';
 
 export type Candidate = { platform: Platform; voiceId: string };
 export type SkipReason = 'no_key' | 'key_rejected' | 'non_commercial' | 'unsupported_voice' | 'insufficient' | 'failed';
 /** `account` is set only when the platform has more than one account. */
 export type Skip = { platform: Platform; reason: SkipReason; short?: number; account?: string };
-export type RouteInput = { userId: string; text: string; lang: Lang; candidates: Candidate[]; commercial: boolean; now: Date };
+export type RouteInput = { userId: string; text: string; lang: Lang; candidates: Candidate[]; commercial: boolean; now: Date; expression?: Expression };
 export type Connectors = Record<Platform, Connector>;
 
 type Ready = { connector: Connector; account: NamedAccount; name?: string; key: QuotaKey; cap: number; units: number; remaining: number };
@@ -81,7 +82,7 @@ export async function route(db: Db, conns: Connectors, input: RouteInput): Promi
     };
     try {
       for (current of chunkText(input.text, connector.maxChunk.size, connector.maxChunk.measure)) {
-        chunks.push(await connector.synthesize(account.key, { text: current, voiceId: candidate.voiceId, lang: input.lang }));
+        chunks.push(await connector.synthesize(account.key, { text: current, voiceId: candidate.voiceId, lang: input.lang, expression: input.expression }));
         billed += connector.cost(current);
       }
       await countModel();

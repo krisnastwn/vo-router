@@ -1,3 +1,4 @@
+import { preset } from '../expressions';
 import { call, countChars, read } from './http';
 import type { Connector, Lang } from './types';
 
@@ -30,14 +31,17 @@ export function googleConnector(fetchFn: typeof fetch = fetch): Connector {
       const data = await read('google', () => res.json() as Promise<{ voices?: { name: string }[] }>);
       return (data.voices ?? []).filter((v) => bucketFor(v.name)).map((v) => ({ id: v.name, name: v.name, lang }));
     },
-    async synthesize(key, { text, voiceId }) {
+    async synthesize(key, { text, voiceId, expression }) {
+      const tone = preset(expression);
+      // Chirp 3: HD and Studio voices reject the pitch field.
+      const pitched = ['standard', 'wavenet', 'neural2'].includes(modelFor(voiceId) ?? '');
       const res = await call(fetchFn, 'google', key, `${BASE}/text:synthesize`, {
         method: 'POST',
         headers: { 'X-Goog-Api-Key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           input: { text },
           voice: { languageCode: voiceId.split('-').slice(0, 2).join('-'), name: voiceId },
-          audioConfig: { audioEncoding: 'MP3' },
+          audioConfig: { audioEncoding: 'MP3', ...(tone && { speakingRate: tone.speed }), ...(tone && pitched && { pitch: tone.pitch }) },
         }),
       });
       return read('google', async () => Buffer.from(((await res.json()) as { audioContent: string }).audioContent, 'base64'));

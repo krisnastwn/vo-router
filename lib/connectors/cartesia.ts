@@ -1,3 +1,4 @@
+import { preset } from '../expressions';
 import { call, countChars, read } from './http';
 import type { Connector, Voice } from './types';
 
@@ -26,13 +27,15 @@ export function cartesiaConnector(fetchFn: typeof fetch = fetch): Connector {
       }
       return voices;
     },
-    async synthesize(key, { text, voiceId, lang }) {
+    async synthesize(key, { text, voiceId, lang, expression }) {
+      const tone = preset(expression);
       const res = await call(fetchFn, 'cartesia', key, `${BASE}/tts/bytes`, {
         method: 'POST',
         headers: { ...headers(key), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model_id: 'sonic-3.5', transcript: text, voice: { id: voiceId }, language: lang,
           output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
+          ...(tone && { generation_config: { speed: tone.speed, ...(lang === 'en' && { emotion: tone.emotion }) } }),
         }),
       });
       return read('cartesia', async () => Buffer.from(await res.arrayBuffer()));

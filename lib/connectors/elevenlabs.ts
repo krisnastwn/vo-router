@@ -1,3 +1,4 @@
+import { preset } from '../expressions';
 import { call, countChars, read } from './http';
 import type { Connector, Voice } from './types';
 
@@ -29,11 +30,15 @@ export function elevenLabsConnector(fetchFn: typeof fetch = fetch): Connector {
       }
       return voices;
     },
-    async synthesize(key, { text, voiceId }) {
+    async synthesize(key, { text, voiceId, expression }) {
+      const tone = preset(expression);
       const res = await call(fetchFn, 'elevenlabs', key, `${BASE}/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
         method: 'POST',
         headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' }),
+        body: JSON.stringify({
+          text, model_id: 'eleven_multilingual_v2',
+          ...(tone && { voice_settings: { stability: tone.stability, style: tone.style, speed: tone.speed } }),
+        }),
       });
       return read('elevenlabs', async () => Buffer.from(await res.arrayBuffer()));
     },

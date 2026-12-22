@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { EXPRESSIONS } from '@/lib/expressions';
 import type { Profile } from '@/lib/profiles';
 import type { Skip } from '@/lib/router';
 import { api, describeSkip, NAMES, number } from './client';
@@ -13,6 +14,7 @@ export default function Generate() {
   const [profileId, setProfileId] = useState('');
   const [text, setText] = useState('');
   const [commercial, setCommercial] = useState(false);
+  const [expression, setExpression] = useState('normal');
   const [plan, setPlan] = useState<Preview | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState('');
@@ -44,7 +46,7 @@ export default function Generate() {
     setError('');
     setResult(null);
     try {
-      setResult(await api<Result>('/api/generate', { method: 'POST', body: { profileId, text, commercial } }));
+      setResult(await api<Result>('/api/generate', { method: 'POST', body: { profileId, text, commercial, expression } }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -64,6 +66,14 @@ export default function Generate() {
           </select>
         </label>
         {profiles?.length === 0 && <p className="muted">No profiles yet. Add an <a href="/platforms">API key</a>, then create a <a href="/profiles">voice profile</a>.</p>}
+        <label>
+          Expression
+          <select value={expression} onChange={(e) => setExpression(e.target.value)}>
+            <option value="normal">Normal</option>
+            {Object.entries(EXPRESSIONS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        {expression !== 'normal' && <p className="muted">The effect differs per platform. In Indonesian, Google and Cartesia mostly change speed and pitch.</p>}
         <label className="inline">
           <input type="checkbox" checked={commercial} onChange={(e) => setCommercial(e.target.checked)} />
           For commercial use
@@ -76,7 +86,9 @@ export default function Generate() {
           </p>
         )}
         {plan?.skips.map((s, i) => <div key={i} className="muted">{describeSkip(s)}</div>)}
-        <button disabled={busy || !profileId || !text.trim()} onClick={generate}>{busy ? 'Processing…' : 'Generate'}</button>
+        <div className="actions">
+          <button disabled={busy || !profileId || !text.trim()} onClick={generate}>{busy ? 'Processing…' : 'Generate'}</button>
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
       {result?.ok && (

@@ -95,3 +95,4 @@ button, nav a, input, select { transition: background-color 0.16s cubic-bezier(0
 .sample h3 { font-size: 14px; margin: 0 0 8px; }
 .sample .row > label { margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.actions { margin-top: 16px; }

@@ -1,9 +1,10 @@
 import type { Measure } from '../chunk';
+import type { Expression } from '../expressions';
 
 export type Platform = 'google' | 'cartesia' | 'elevenlabs';
 export type Lang = 'id' | 'en';
 export type Voice = { id: string; name: string; lang: Lang; previewUrl?: string };
-export type SynthInput = { text: string; voiceId: string; lang: Lang };
+export type SynthInput = { text: string; voiceId: string; lang: Lang; expression?: Expression };
 export type ErrorKind = 'auth' | 'quota' | 'rate' | 'voice' | 'other';
 
 export class ProviderError extends Error {
