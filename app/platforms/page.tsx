@@ -175,7 +175,6 @@ function ApiToken() {
   return (
     <section className="card stack">
       <h2>API token</h2>
-      <p className="muted">For other apps: POST /v1/audio/speech with the header Authorization: Bearer (token) and the body {'{"voice": "profile name", "input": "script"}'}.</p>
       <div className="row">
         <button onClick={() => api('/api/tokens', { method: 'POST' }).then((d) => { setToken(d.token); setNote('Copy it now; the token will not be shown again.'); })}>Create token</button>
         <button className="plain danger" onClick={() => confirm('Revoke all tokens?') && api('/api/tokens', { method: 'DELETE' }).then(() => { setToken(''); setNote('All tokens revoked.'); })}>Revoke all</button>
