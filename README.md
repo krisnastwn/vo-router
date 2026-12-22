@@ -59,6 +59,22 @@ curl http://localhost:3000/v1/audio/speech \
 
 The optional `commercial` field must be a boolean (`true`/`false`); it defaults to `false`.
 
+## MCP (Claude Code and other MCP clients)
+
+`mcp/server.mjs` lets an AI assistant on your computer list your voice profiles and save voice-overs as MP3 files. It needs no extra packages. The app must be running, and you need a token from **Platforms → API token**.
+
+```bash
+claude mcp add --scope user -e VO_TOKEN=your-token -- vo-router node "$(pwd)/mcp/server.mjs"
+```
+
+For other MCP clients that read a JSON configuration:
+
+```json
+{ "mcpServers": { "vo-router": { "command": "node", "args": ["/path/to/vo-router/mcp/server.mjs"], "env": { "VO_TOKEN": "your-token" } } } }
+```
+
+Optional settings: `VO_URL` (default `http://localhost:3000`, must be `https` for another machine) and `VO_OUTPUT_DIR` (default `~/Downloads`).
+
 ## Quota notes
 
 - Quota is tracked per user. Two users (or two accounts) sharing one Google project are counted separately, so together they can exceed the free quota. Use one key per project and set a budget alert.
