@@ -49,6 +49,15 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
       await card.getByRole('button', { name: 'Save', exact: true }).click();
       await card.getByText('Saved.').waitFor();
     }
+    const cartesia = page.getByTestId('platform-cartesia');
+    await cartesia.getByRole('button', { name: 'Add account' }).click();
+    const added = cartesia.getByTestId('new-account');
+    await added.getByLabel('Account name').fill('Work');
+    await added.getByLabel('API key').fill('SECRET-second');
+    await added.getByRole('button', { name: 'Save', exact: true }).click();
+    await cartesia.getByText('2. Work').waitFor();
+    await cartesia.getByTitle('Move up').nth(1).click();
+    await cartesia.getByText('1. Work').waitFor();
     const listed = await page.evaluate(() => fetch('/api/platforms').then((r) => r.text()));
     expect(listed).not.toContain('SECRET-');
     await shot('2-platforms');
@@ -73,6 +82,15 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await page.goto(`${BASE}/history`);
     await page.locator('audio').first().waitFor();
     await shot('5-history');
+    await page.goto(`${BASE}/`);
+    await page.getByRole('heading', { name: 'Google' }).waitFor();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await shot('6-dark');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE}/platforms`);
+    await page.getByText('1. Work').waitFor();
+    await shot('7-phone');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(errors).toEqual([]);
 
     const foreign = await fetch(`${BASE}/api/auth`, {

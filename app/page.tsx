@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import type { Profile } from '@/lib/profiles';
 import type { Skip } from '@/lib/router';
 import { api, describeSkip, NAMES, number } from './client';
+import { Summary } from './summary';
 
-type Preview = { chosen: { platform: string } | null; units: number; remaining?: number; skips: Skip[] };
-type Result = { ok: boolean; id?: string; platform?: string; error?: string; units?: number; skips?: Skip[] };
+type Preview = { chosen: { platform: string } | null; account?: string; units: number; remaining?: number; skips: Skip[] };
+type Result = { ok: boolean; id?: string; platform?: string; account?: string; error?: string; units?: number; skips?: Skip[] };
 
 export default function Generate() {
   const [profiles, setProfiles] = useState<Profile[] | null>(null);
@@ -54,6 +55,7 @@ export default function Generate() {
   return (
     <>
       <h1>Generate a voice-over</h1>
+      <Summary refresh={result} />
       <section className="card">
         <label>
           Profile
@@ -68,19 +70,19 @@ export default function Generate() {
         </label>
         <label>Script<textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} /></label>
         {plan && (
-          <p className={plan.chosen ? '' : 'error'}>
+          <p className={plan.chosen ? 'pill ok' : 'pill bad'}>
             {number(plan.units)} characters →{' '}
-            {plan.chosen ? `will use ${NAMES[plan.chosen.platform]} (remaining ${number(plan.remaining ?? 0)})` : 'no platform has enough quota'}
+            {plan.chosen ? `will use ${NAMES[plan.chosen.platform]}${plan.account ? ` · ${plan.account}` : ''} (remaining ${number(plan.remaining ?? 0)})` : 'no platform has enough quota'}
           </p>
         )}
-        {plan?.skips.map((s) => <div key={s.platform} className="muted">{describeSkip(s)}</div>)}
+        {plan?.skips.map((s, i) => <div key={i} className="muted">{describeSkip(s)}</div>)}
         <button disabled={busy || !profileId || !text.trim()} onClick={generate}>{busy ? 'Processing…' : 'Generate'}</button>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
       {result?.ok && (
         <section className="card">
-          <h2>Done with {NAMES[result.platform!]}</h2>
-          {result.skips?.map((s) => <div key={s.platform} className="muted">Skipped — {describeSkip(s)}</div>)}
+          <h2>Done with {NAMES[result.platform!]}{result.account ? ` · ${result.account}` : ''}</h2>
+          {result.skips?.map((s, i) => <div key={i} className="muted">Skipped — {describeSkip(s)}</div>)}
           <audio controls src={`/api/audio/${result.id}`} />
           <a href={`/api/audio/${result.id}`} download="vo.mp3">Download MP3</a>
         </section>
@@ -88,7 +90,7 @@ export default function Generate() {
       {result && !result.ok && (
         <section className="card">
           <p className="error">Not generated: no platform can process {number(result.units ?? 0)} characters.</p>
-          {result.skips?.map((s) => <div key={s.platform}>{describeSkip(s)}</div>)}
+          {result.skips?.map((s, i) => <div key={i}>{describeSkip(s)}</div>)}
         </section>
       )}
     </>

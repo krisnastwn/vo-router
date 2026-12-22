@@ -94,10 +94,10 @@ export default function Profiles() {
             </label>
             <label style={{ flex: 0 }}>
               <span className="row" style={{ flexWrap: 'nowrap' }}>
-                <button type="button" className="plain" disabled={!v.voiceId} onClick={() => listen(v)} title="Play a sample (uses quota if the platform has no preview)">▶</button>
-                <button type="button" className="plain" disabled={i === 0} onClick={() => move(i, -1)} title="Move up">↑</button>
-                <button type="button" className="plain" disabled={i === form.voices.length - 1} onClick={() => move(i, 1)} title="Move down">↓</button>
-                <button type="button" className="plain" onClick={() => setVoices(form.voices.filter((_, j) => j !== i))} title="Remove">✕</button>
+                <button type="button" className="plain icon" disabled={!v.voiceId} onClick={() => listen(v)} title="Play a sample (uses quota if the platform has no preview)">▶</button>
+                <button type="button" className="plain icon" disabled={i === 0} onClick={() => move(i, -1)} title="Move up">↑</button>
+                <button type="button" className="plain icon" disabled={i === form.voices.length - 1} onClick={() => move(i, 1)} title="Move down">↓</button>
+                <button type="button" className="plain icon" onClick={() => setVoices(form.voices.filter((_, j) => j !== i))} title="Remove">✕</button>
               </span>
             </label>
           </div>

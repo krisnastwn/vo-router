@@ -26,4 +26,4 @@ const REASONS: Record<Skip['reason'], string> = {
 };
 
 export const describeSkip = (s: Skip) =>
-  `${NAMES[s.platform]}: ${REASONS[s.reason]}${s.short ? ` (short by ${number(s.short)})` : ''}`;
+  `${NAMES[s.platform]}${s.account ? ` (${s.account})` : ''}: ${REASONS[s.reason]}${s.short ? ` (short by ${number(s.short)})` : ''}`;

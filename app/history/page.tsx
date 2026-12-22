@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Skip } from '@/lib/router';
 import { api, describeSkip, NAMES, number } from '../client';
 
-type Item = { id: string; platform: string; units: number; skips: Skip[]; createdAt: string; hasAudio: boolean };
+type Item = { id: string; platform: string; account: string | null; units: number; skips: Skip[]; createdAt: string; hasAudio: boolean };
 
 export default function History() {
   const [items, setItems] = useState<Item[] | null>(null);
@@ -16,9 +16,9 @@ export default function History() {
       {items?.length === 0 && <p>No voice-overs yet.</p>}
       <ul>
         {items?.map((item) => (
-          <li className="card" key={item.id}>
-            <strong>{NAMES[item.platform]}</strong> <span className="muted">{number(item.units)} characters · {new Date(item.createdAt).toLocaleString('en-US')}</span>
-            {item.skips.map((s) => <div key={s.platform} className="muted">Skipped — {describeSkip(s)}</div>)}
+          <li className="card stack" key={item.id}>
+            <strong>{NAMES[item.platform]}{item.account ? ` · ${item.account}` : ''}</strong> <span className="muted">{number(item.units)} characters · {new Date(item.createdAt).toLocaleString('en-US')}</span>
+            {item.skips.map((s, i) => <div key={i} className="muted">Skipped — {describeSkip(s)}</div>)}
             {item.hasAudio ? (
               <>
                 <audio controls preload="none" src={`/api/audio/${item.id}`} />

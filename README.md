@@ -3,6 +3,8 @@
 Generate Indonesian and English voice-overs with your own API keys for Google Cloud TTS, Cartesia and ElevenLabs.
 The quota is checked before generating; when one platform does not have enough, the app switches automatically to the paired voice on the next one.
 
+You can add several Cartesia and ElevenLabs accounts; they are used in the order you set, each with its own quota. Check each platform's terms before using several free accounts.
+
 ## Running
 
 Requires Node 22, Postgres (Supabase works) and **ffmpeg** on the server.
