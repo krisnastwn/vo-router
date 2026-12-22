@@ -92,7 +92,7 @@ export default function Samples() {
       <h1>Voice samples</h1>
       <p className="muted">Play sample reads one short sentence (about 30 characters) and counts against that platform's quota. Playing the same voice again on this page is free.</p>
       <div className="row">
-        <label>
+        <label className="narrow">
           Language
           <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
             <option value="id">Indonesian</option>

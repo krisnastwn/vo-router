@@ -99,6 +99,8 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await page.getByTestId('samples-google').locator('audio').waitFor();
     await page.getByTestId('samples-cartesia').getByText('Sonic 3.5').waitFor();
     await page.getByTestId('samples-elevenlabs').getByText('Not set up.').waitFor();
+    const arrowRoom = await page.locator('select').first().evaluate((el: Element) => parseFloat(getComputedStyle(el).paddingRight));
+    expect(arrowRoom).toBeGreaterThanOrEqual(40);
     await shot('9-samples');
     await page.goto(`${BASE}/`);
     await page.setViewportSize({ width: 390, height: 844 });
