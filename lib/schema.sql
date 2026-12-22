@@ -64,4 +64,14 @@ ALTER TABLE platform_accounts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE quota_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE generations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE auth_attempts ENABLE ROW LEVEL SECURITY
+ALTER TABLE auth_attempts ENABLE ROW LEVEL SECURITY;
+-- Several accounts per platform. Slot 1 is the key that existed before this change.
+ALTER TABLE platform_accounts ADD COLUMN IF NOT EXISTS slot integer NOT NULL DEFAULT 1;
+ALTER TABLE platform_accounts ADD COLUMN IF NOT EXISTS label text NOT NULL DEFAULT 'Account 1';
+ALTER TABLE platform_accounts ADD COLUMN IF NOT EXISTS position integer NOT NULL DEFAULT 1;
+CREATE UNIQUE INDEX IF NOT EXISTS platform_accounts_slot ON platform_accounts (user_id, platform, slot);
+ALTER TABLE platform_accounts DROP CONSTRAINT IF EXISTS platform_accounts_pkey;
+ALTER TABLE quota_usage ADD COLUMN IF NOT EXISTS slot integer NOT NULL DEFAULT 1;
+CREATE UNIQUE INDEX IF NOT EXISTS quota_usage_slot ON quota_usage (user_id, platform, slot, bucket, period_start);
+ALTER TABLE quota_usage DROP CONSTRAINT IF EXISTS quota_usage_pkey;
+ALTER TABLE generations ADD COLUMN IF NOT EXISTS account text
