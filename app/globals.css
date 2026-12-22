@@ -96,3 +96,5 @@ button, nav a, input, select { transition: background-color 0.16s cubic-bezier(0
 .sample .row > label { margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .actions { margin-top: 16px; }
+.profile-sample { margin-bottom: 16px; }
+.profile-sample p { margin: 8px 0 0; }

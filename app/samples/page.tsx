@@ -1,40 +1,19 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Lang, Platform, Voice } from '@/lib/connectors/types';
 import { voicesByModel } from '@/lib/models';
 import { api, NAMES } from '../client';
 import { Play } from '../icons';
+import { useSample } from '../use-sample';
 
 type Item = { platform: Platform; hasKey: boolean };
 
 function Model({ platform, lang, label, voices }: { platform: Platform; lang: Lang; label: string; voices: Voice[] }) {
   const [voiceId, setVoiceId] = useState(voices[0]?.id ?? '');
-  const [src, setSrc] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const made = useRef<Record<string, string>>({});
+  const { src, error, busy, play, show } = useSample();
   const voice = voices.find((v) => v.id === voiceId);
 
   if (!voice) return <div className="sample"><h3>{label}</h3><p className="muted">No voices for this language.</p></div>;
-
-  async function generate() {
-    setError('');
-    // A sample made earlier is played again, so it does not spend quota twice.
-    if (made.current[voiceId]) return setSrc(made.current[voiceId]);
-    setBusy(true);
-    try {
-      const res = await fetch('/api/sample', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ platform, voiceId, lang }),
-      });
-      if (!res.ok) return setError((await res.json().catch(() => ({}))).error ?? 'Could not create a sample');
-      made.current[voiceId] = URL.createObjectURL(await res.blob());
-      setSrc(made.current[voiceId]);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <div className="sample">
@@ -42,12 +21,12 @@ function Model({ platform, lang, label, voices }: { platform: Platform; lang: La
       <div className="row">
         <label>
           Voice
-          <select aria-label={`${NAMES[platform]} ${label} voice`} value={voiceId} onChange={(e) => { setVoiceId(e.target.value); setSrc(''); setError(''); }}>
+          <select aria-label={`${NAMES[platform]} ${label} voice`} value={voiceId} onChange={(e) => { setVoiceId(e.target.value); show(''); }}>
             {voices.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </label>
-        {voice.previewUrl && <button type="button" className="plain with-icon" onClick={() => setSrc(voice.previewUrl!)}><Play /> Free preview</button>}
-        <button type="button" className="with-icon" disabled={busy} onClick={generate} aria-label={`Play ${NAMES[platform]} ${label} sample`}>
+        {voice.previewUrl && <button type="button" className="plain with-icon" onClick={() => show(voice.previewUrl!)}><Play /> Free preview</button>}
+        <button type="button" className="with-icon" disabled={busy} onClick={() => play({ platform, voiceId, lang })} aria-label={`Play ${NAMES[platform]} ${label} sample`}>
           <Play /> {busy ? 'Creating…' : 'Play sample'}
         </button>
       </div>

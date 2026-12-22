@@ -92,8 +92,14 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await shot('5-history');
     await page.goto(`${BASE}/`);
     await page.getByRole('heading', { name: 'Google' }).waitFor();
+    await page.getByLabel('Expression').selectOption('calm');
+    const request = page.waitForRequest((r: { url(): string }) => r.url().endsWith('/api/sample'));
+    await page.getByRole('button', { name: 'Play Google sample' }).click();
+    expect((await request).postDataJSON()).toMatchObject({ platform: 'google', lang: 'id', expression: 'calm' });
+    await page.getByTestId('profile-sample').locator('audio').waitFor();
+    await shot('10-profile-sample');
     await page.getByRole('button', { name: 'Details' }).click();
-    await page.getByRole('row', { name: /WaveNet \(shared\) 28 17,972/ }).waitFor();
+    await page.getByRole('row', { name: /WaveNet \(shared\) 56 17,944/ }).waitFor();
     await page.getByRole('row', { name: /Neural2 0 4,500/ }).waitFor();
     await shot('8-details');
     await page.getByRole('button', { name: 'Switch to dark theme' }).click();

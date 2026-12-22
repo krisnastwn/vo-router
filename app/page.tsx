@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { EXPRESSIONS } from '@/lib/expressions';
 import type { Profile } from '@/lib/profiles';
 import type { Skip } from '@/lib/router';
 import { api, describeSkip, NAMES, number } from './client';
+import { ProfileSample } from './profile-sample';
 import { Summary } from './summary';
 
 type Preview = { chosen: { platform: string } | null; account?: string; units: number; remaining?: number; skips: Skip[] };
@@ -16,7 +17,10 @@ export default function Generate() {
   const [commercial, setCommercial] = useState(false);
   const [expression, setExpression] = useState('normal');
   const [picked, setPicked] = useState('');
-  const voices = profiles?.find((p) => p.id === profileId)?.voices ?? [];
+  const profile = profiles?.find((p) => p.id === profileId);
+  const voices = profile?.voices ?? [];
+  // Samples spend quota too, so the numbers on the page are read again after one.
+  const [spent, setSpent] = useState(0);
   // A choice the current profile has no voice for means Auto.
   const platform = voices.some((v) => v.platform === picked) ? picked : undefined;
   const [plan, setPlan] = useState<Preview | null>(null);
@@ -43,7 +47,9 @@ export default function Generate() {
         .catch((e) => { if (!stale) setError(e.message); });
     }, 600);
     return () => { stale = true; clearTimeout(timer); };
-  }, [profileId, text, commercial, platform, result]);
+  }, [profileId, text, commercial, platform, result, spent]);
+
+  const usage = useMemo(() => ({}), [result, spent]);
 
   async function generate() {
     setBusy(true);
@@ -61,7 +67,7 @@ export default function Generate() {
   return (
     <>
       <h1>Generate a voice-over</h1>
-      <Summary refresh={result} />
+      <Summary refresh={usage} />
       <section className="card">
         <label>
           Profile
@@ -70,6 +76,15 @@ export default function Generate() {
           </select>
         </label>
         {profiles?.length === 0 && <p className="muted">No profiles yet. Add an <a href="/platforms">API key</a>, then create a <a href="/profiles">voice profile</a>.</p>}
+        {profile && (
+          <ProfileSample
+            key={profile.id}
+            voices={platform ? voices.filter((v) => v.platform === platform) : voices}
+            lang={profile.lang}
+            expression={expression}
+            onSpent={() => setSpent((n) => n + 1)}
+          />
+        )}
         <label>
           Platform
           <select value={platform ?? ''} onChange={(e) => setPicked(e.target.value)}>
