@@ -57,6 +57,7 @@ curl http://localhost:3000/v1/audio/speech \
   -d '{"voice":"Narrator","input":"Hello world"}' -o vo.mp3
 ```
 
+The optional `expression` field is `normal` (default), `cheerful`, `calm`, `energetic` or `sad`; the MCP tool accepts it too. The effect differs per platform.
 The optional `commercial` field must be a boolean (`true`/`false`); it defaults to `false`.
 
 ## MCP (Claude Code and other MCP clients)

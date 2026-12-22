@@ -21,7 +21,7 @@ const call = (body: unknown, auth = `Bearer ${token}`) =>
   POST(new Request('http://x/v1/audio/speech', { method: 'POST', headers: { Authorization: auth }, body: JSON.stringify(body) }), {});
 
 it('returns MP3 and the platform name', async () => {
-  const res = await call({ model: 'tts-1', voice: 'Narrator', input: 'halo' });
+  const res = await call({ model: 'tts-1', voice: 'Narrator', input: 'halo', expression: 'calm' });
   expect(res.status).toBe(200);
   expect(res.headers.get('content-type')).toBe('audio/mpeg');
   expect(res.headers.get('x-vo-platform')).toBe('google');
@@ -29,6 +29,7 @@ it('returns MP3 and the platform name', async () => {
 });
 
 it.each([
+  [400, 'invalid_expression', { voice: 'Narrator', input: 'halo', expression: 'angry' }, undefined],
   [401, 'invalid_token', { voice: 'Narrator', input: 'halo' }, 'Bearer wrong'],
   [400, 'invalid_text', { voice: 'Narrator', input: ' ' }, undefined],
   [404, 'no_profile', { voice: 'Missing', input: 'halo' }, undefined],

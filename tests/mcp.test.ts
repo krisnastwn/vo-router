@@ -7,13 +7,14 @@ import { createInterface } from 'node:readline';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { GET } from '../app/api/v1/profiles/route';
 import { createApiToken, register } from '../lib/auth';
+import { EXPRESSIONS } from '../lib/expressions';
 import { saveProfile } from '../lib/profiles';
 import { testDb } from './helpers';
 
 let api: Server;
 let url = '';
 let out = '';
-const seen: { auth?: string; body?: any } = {};
+const seen: { auth?: string; body?: any; expression?: string } = {};
 
 beforeAll(async () => {
   out = await mkdtemp(join(tmpdir(), 'vo-mcp-'));
@@ -24,6 +25,7 @@ beforeAll(async () => {
       seen.auth = req.headers.authorization;
       if (req.url === '/v1/profiles') return res.end(JSON.stringify({ profiles: [{ name: 'Narrator', lang: 'id', platforms: ['google'] }] }));
       seen.body = JSON.parse(data);
+      if (seen.body.voice === 'Narrator') seen.expression = seen.body.expression;
       if (seen.body.voice !== 'Narrator') {
         res.statusCode = 404;
         return res.end(JSON.stringify({ error: { code: 'no_profile', message: 'Voice profile not found' } }));
@@ -62,7 +64,7 @@ it('lists its tools, lists profiles and saves a voice-over as a file', async () 
     { method: 'notifications/initialized' },
     { id: 2, method: 'tools/list' },
     call(3, 'list_profiles'),
-    call(4, 'generate_voiceover', { profile: 'Narrator', text: 'halo' }),
+    call(4, 'generate_voiceover', { profile: 'Narrator', text: 'halo', expression: 'calm' }),
     call(5, 'generate_voiceover', { profile: 'Missing', text: 'halo' }),
     { id: 6, method: 'nope' },
   ]);
@@ -76,6 +78,9 @@ it('lists its tools, lists profiles and saves a voice-over as a file', async () 
   expect(a[5].result.content[0].text).toContain('Voice profile not found');
   expect(a[6].error.code).toBe(-32601);
   expect(seen.auth).toBe('Bearer secret');
+  expect(seen.expression).toBe('calm');
+  const tool = a[2].result.tools[1];
+  expect(tool.inputSchema.properties.expression.enum).toEqual(['normal', ...Object.keys(EXPRESSIONS)]);
 });
 
 it('will not send the token over plain HTTP to another machine', async () => {
