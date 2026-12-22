@@ -1,7 +1,7 @@
-import { getAccount, saveAccount } from '@/lib/accounts';
+import { deleteAccount, getAccount, saveAccount } from '@/lib/accounts';
 import { PLATFORMS } from '@/lib/connectors';
 import type { Platform } from '@/lib/connectors/types';
-import { getUsed, periodStart } from '@/lib/quota';
+import { getUsed, periodFor } from '@/lib/quota';
 import { db, deps } from '@/lib/server';
 import { body, handler, HttpError, requireUser } from '@/lib/session';
 
@@ -15,7 +15,7 @@ export const GET = handler(async (req) => {
       const limits = { ...conns[platform].defaultLimits, ...account?.limits };
       const safety = account?.safety ?? 0.9;
       const resetDay = account?.resetDay ?? 1;
-      const start = periodStart(new Date(), resetDay);
+      const start = periodFor(platform, new Date(), resetDay);
       const usage = await Promise.all(
         Object.entries(limits).map(async ([bucket, limit]) => ({
           bucket,
@@ -42,5 +42,13 @@ export const PUT = handler(async (req) => {
     key: typeof data.key === 'string' && data.key.trim() ? data.key.trim() : undefined,
     limits, safety: Number(data.safety), resetDay: Number(data.resetDay), commercial: data.commercial === true,
   });
+  return Response.json({ ok: true });
+});
+
+export const DELETE = handler(async (req) => {
+  const userId = await requireUser(req);
+  const platform = new URL(req.url).searchParams.get('platform') as Platform;
+  if (!PLATFORMS.includes(platform)) throw new HttpError(400, 'Platform tidak dikenal');
+  await deleteAccount(await db(), userId, platform);
   return Response.json({ ok: true });
 });

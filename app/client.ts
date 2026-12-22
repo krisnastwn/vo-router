@@ -9,7 +9,7 @@ export async function api<T = any>(url: string, init?: { method?: string; body?:
   });
   if (res.status === 401 && !location.pathname.startsWith('/login')) location.href = '/login';
   const data = await res.json().catch(() => ({}));
-  if (!res.ok && !data.ok && data.error !== 'no_capacity') throw new Error(data.error ?? 'Permintaan gagal');
+  if (!res.ok && !data.ok && data.error !== 'no_capacity') throw new Error(data.message ?? data.error ?? 'Permintaan gagal');
   return data as T;
 }
 

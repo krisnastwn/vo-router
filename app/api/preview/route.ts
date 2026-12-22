@@ -2,7 +2,7 @@ import { validText } from '@/lib/generate';
 import { getProfile } from '@/lib/profiles';
 import { preview } from '@/lib/router';
 import { db, deps } from '@/lib/server';
-import { body, handler, HttpError, requireUser } from '@/lib/session';
+import { body, flag, handler, HttpError, requireUser } from '@/lib/session';
 
 export const POST = handler(async (req) => {
   const userId = await requireUser(req);
@@ -13,7 +13,7 @@ export const POST = handler(async (req) => {
   if (!profile) throw new HttpError(404, 'Profil tidak ditemukan');
   return Response.json(
     await preview(store, deps().conns, {
-      userId, text: text.trim(), lang: profile.lang, candidates: profile.voices, commercial: commercial === true, now: new Date(),
+      userId, text: text.trim(), lang: profile.lang, candidates: profile.voices, commercial: flag(commercial), now: new Date(),
     }),
   );
 });

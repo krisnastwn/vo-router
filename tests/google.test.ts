@@ -33,7 +33,7 @@ it.each([
   [403, 'API key not valid', 'auth'],
   [400, 'API key not valid. Please pass a valid API key.', 'auth'],
   [429, 'Rate limit', 'rate'],
-  [429, 'Quota exceeded for quota metric', 'quota'],
+  [429, 'Quota exceeded for quota metric', 'rate'],
   [404, 'not found', 'voice'],
   [400, "Voice 'x' does not exist.", 'voice'],
   [500, 'boom', 'other'],

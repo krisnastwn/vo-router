@@ -1,12 +1,14 @@
-import { call, countChars } from './http';
+import { call, countChars, read } from './http';
 import type { Connector, Voice } from './types';
 
 const BASE = 'https://api.cartesia.ai';
 const headers = (key: string) => ({ Authorization: `Bearer ${key}`, 'cartesia-version': '2026-08-14' });
 
 export function cartesiaConnector(fetchFn: typeof fetch = fetch): Connector {
-  const get = async (key: string, path: string) =>
-    (await call(fetchFn, 'cartesia', key, `${BASE}${path}`, { headers: headers(key) })).json();
+  const get = async (key: string, path: string) => {
+    const res = await call(fetchFn, 'cartesia', key, `${BASE}${path}`, { headers: headers(key) });
+    return read('cartesia', () => res.json());
+  };
   return {
     platform: 'cartesia',
     maxChunk: { size: 3000, measure: 'chars' },
@@ -33,7 +35,7 @@ export function cartesiaConnector(fetchFn: typeof fetch = fetch): Connector {
           output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
         }),
       });
-      return Buffer.from(await res.arrayBuffer());
+      return read('cartesia', async () => Buffer.from(await res.arrayBuffer()));
     },
     async usage(key) {
       const data = (await get(key, '/balance')) as { remaining_credits: number };

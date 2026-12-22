@@ -58,5 +58,12 @@ export async function body<T = Record<string, any>>(req: Request): Promise<T> {
   throw new HttpError(400, 'Isi permintaan harus JSON');
 }
 
+/** Flag opsional: hanya boolean; "true" sebagai teks ditolak agar tidak diam-diam dianggap false. */
+export function flag(value: unknown): boolean {
+  if (value === undefined) return false;
+  if (typeof value !== 'boolean') throw new HttpError(400, 'commercial harus true atau false (boolean)');
+  return value;
+}
+
 export const mp3 = (audio: Buffer, headers: Record<string, string> = {}) =>
   new Response(new Uint8Array(audio), { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, no-store', ...headers } });

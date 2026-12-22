@@ -11,6 +11,24 @@ export function periodStart(now: Date, resetDay: number): string {
   return new Date(Date.UTC(now.getUTCFullYear(), month, resetDay)).toISOString().slice(0, 10);
 }
 
+/** Jatah gratis Google mengikuti bulan kalender (waktu Pasifik); platform lain mengikuti tanggal reset pengguna. */
+export function periodFor(platform: Platform, now: Date, resetDay: number): string {
+  if (platform !== 'google') return periodStart(now, resetDay);
+  const pacific = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit' }).format(now);
+  return `${pacific.slice(0, 7)}-01`;
+}
+
+/** Saat tanggal reset diganti, pemakaian periode berjalan ikut pindah ke periode yang baru. */
+export async function carryUsage(db: Db, userId: string, platform: Platform, from: string, to: string): Promise<void> {
+  if (from === to) return;
+  await db.query(
+    `INSERT INTO quota_usage (user_id, platform, bucket, period_start, used)
+     SELECT user_id, platform, bucket, $4, used FROM quota_usage WHERE user_id = $1 AND platform = $2 AND period_start = $3
+     ON CONFLICT (user_id, platform, bucket, period_start) DO UPDATE SET used = GREATEST(quota_usage.used, EXCLUDED.used)`,
+    [userId, platform, from, to],
+  );
+}
+
 async function ensureRow(db: Db, k: QuotaKey) {
   await db.query(
     'INSERT INTO quota_usage (user_id, platform, bucket, period_start) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING',

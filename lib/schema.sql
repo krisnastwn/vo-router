@@ -50,4 +50,18 @@ CREATE TABLE IF NOT EXISTS generations (
   skips jsonb NOT NULL,
   audio bytea,
   created_at timestamptz NOT NULL
-)
+);
+CREATE TABLE IF NOT EXISTS auth_attempts (
+  id uuid PRIMARY KEY,
+  bucket text NOT NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS auth_attempts_bucket ON auth_attempts (bucket, at);
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE api_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE platform_accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE quota_usage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE generations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_attempts ENABLE ROW LEVEL SECURITY

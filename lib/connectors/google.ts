@@ -1,4 +1,4 @@
-import { call, countChars } from './http';
+import { call, countChars, read } from './http';
 import type { Connector, Lang } from './types';
 
 const BASE = 'https://texttospeech.googleapis.com/v1';
@@ -19,7 +19,7 @@ export function googleConnector(fetchFn: typeof fetch = fetch): Connector {
     cost: countChars,
     async listVoices(key, lang) {
       const res = await call(fetchFn, 'google', key, `${BASE}/voices?languageCode=${LOCALE[lang]}`, { headers: { 'X-Goog-Api-Key': key } });
-      const data = (await res.json()) as { voices?: { name: string }[] };
+      const data = await read('google', () => res.json() as Promise<{ voices?: { name: string }[] }>);
       return (data.voices ?? []).filter((v) => bucketFor(v.name)).map((v) => ({ id: v.name, name: v.name, lang }));
     },
     async synthesize(key, { text, voiceId }) {
@@ -32,8 +32,7 @@ export function googleConnector(fetchFn: typeof fetch = fetch): Connector {
           audioConfig: { audioEncoding: 'MP3' },
         }),
       });
-      const data = (await res.json()) as { audioContent: string };
-      return Buffer.from(data.audioContent, 'base64');
+      return read('google', async () => Buffer.from(((await res.json()) as { audioContent: string }).audioContent, 'base64'));
     },
   };
 }

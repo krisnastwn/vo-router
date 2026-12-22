@@ -1,6 +1,8 @@
 import { ProviderError, type ErrorKind, type Platform } from './types';
 
-function kindOf(status: number, body: string): ErrorKind {
+function kindOf(platform: Platform, status: number, body: string): ErrorKind {
+  // Google memakai kata "quota" juga untuk batas per menit; jatah bulanannya tidak ditolak, melainkan ditagih.
+  if (platform === 'google' && status === 429) return 'rate';
   if (/quota_exceeded/i.test(body)) return 'quota';
   if (status === 429) return /quota|credit/i.test(body) ? 'quota' : 'rate';
   if (status === 402) return /voice/i.test(body) ? 'voice' : 'quota';
@@ -20,7 +22,16 @@ export async function call(fetchFn: typeof fetch, platform: Platform, key: strin
   if (res.ok) return res;
   const body = await res.text().catch(() => '');
   const detail = body.split(key).join('***').slice(0, 300);
-  throw new ProviderError(kindOf(res.status, body), `${platform}: HTTP ${res.status} ${detail}`);
+  throw new ProviderError(kindOf(platform, res.status, body), `${platform}: HTTP ${res.status} ${detail}`);
+}
+
+/** Balasan yang putus atau rusak juga menjadi ProviderError, supaya router tetap pindah platform. */
+export async function read<T>(platform: Platform, parse: () => Promise<T>): Promise<T> {
+  try {
+    return await parse();
+  } catch {
+    throw new ProviderError('other', `${platform}: balasan tidak lengkap atau rusak`);
+  }
 }
 
 export const countChars = (text: string) => [...text].length;

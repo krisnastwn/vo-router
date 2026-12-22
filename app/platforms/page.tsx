@@ -47,14 +47,26 @@ function Card({ item, reload }: { item: Item; reload: () => void }) {
         ))}
       </div>
       <div className="row">
-        <label>Tanggal reset (1–28)<input type="number" min={1} max={28} value={form.resetDay} onChange={(e) => setForm({ ...form, resetDay: Number(e.target.value) })} /></label>
+        {item.platform !== 'google' && (
+          <label>Tanggal reset (1–28)<input type="number" min={1} max={28} value={form.resetDay} onChange={(e) => setForm({ ...form, resetDay: Number(e.target.value) })} /></label>
+        )}
         <label>Batas aman (%)<input type="number" min={1} max={100} value={Math.round(form.safety * 100)} onChange={(e) => setForm({ ...form, safety: Number(e.target.value) / 100 })} /></label>
       </div>
       <label className="inline">
         <input type="checkbox" checked={form.commercial} onChange={(e) => setForm({ ...form, commercial: e.target.checked })} />
         Paket ini boleh untuk komersial
       </label>
-      <button onClick={save}>Simpan</button>
+      <div className="row">
+        <button onClick={save}>Simpan</button>
+        {item.hasKey && (
+          <button
+            className="plain"
+            onClick={() => confirm(`Hapus API key ${NAMES[item.platform]}?`) && api(`/api/platforms?platform=${item.platform}`, { method: 'DELETE' }).then(() => { setNote('Key dihapus.'); reload(); })}
+          >
+            Hapus key
+          </button>
+        )}
+      </div>
       {note && <p role="status">{note}</p>}
       {item.hasKey && item.usage.map((u) => (
         <div key={u.bucket} className="muted">

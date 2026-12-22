@@ -1,6 +1,7 @@
 import { login, register, SESSION_DAYS } from '@/lib/auth';
 import { sha256 } from '@/lib/crypto';
 import { db } from '@/lib/server';
+import { allow, clearAttempts } from '@/lib/throttle';
 import { body, COOKIE, handler, HttpError, sessionToken } from '@/lib/session';
 
 const cookie = (value: string, maxAge: number) =>
@@ -15,8 +16,15 @@ export const POST = handler(async (req) => {
     return Response.json({ ok: true }, { headers: { 'Set-Cookie': cookie('', 0) } });
   }
   if (typeof email !== 'string' || typeof password !== 'string') throw new HttpError(400, 'Email dan password wajib diisi');
+  const tooMany = () => new HttpError(429, 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.');
+  // Alamat IP hanya diketahui bila ada proxy di depan aplikasi.
+  const ip = req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  if (ip && !(await allow(store, `ip:${ip}`, 30))) throw tooMany();
+  const account = `email:${email.trim().toLowerCase().slice(0, 254)}`;
+  if (!(await allow(store, account, 10))) throw tooMany();
   if (action === 'register') await register(store, email, password);
   const token = await login(store, email, password);
   if (!token) throw new HttpError(401, 'Email atau password salah');
+  await clearAttempts(store, account);
   return Response.json({ ok: true }, { headers: { 'Set-Cookie': cookie(token, SESSION_DAYS * 86_400) } });
 });

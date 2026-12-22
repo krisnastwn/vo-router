@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import './globals.css';
+import { Logout } from './logout';
 
 export const metadata = { title: 'VO Router' };
 
@@ -13,6 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <a href="/profiles">Profil suara</a>
           <a href="/platforms">Platform</a>
           <a href="/history">Riwayat</a>
+          <Logout />
         </nav>
         <main>{children}</main>
       </body>

@@ -5,11 +5,13 @@ import type { Db } from './db';
 
 const derive = promisify(scrypt) as (password: string, salt: Buffer, length: number) => Promise<Buffer>;
 export const SESSION_DAYS = 30;
+export const MAX_PASSWORD = 200;
 
 export async function register(db: Db, email: string, password: string): Promise<string> {
   const address = email.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+$/.test(address)) throw new Error('Email tidak valid');
   if (password.length < 8) throw new Error('Password minimal 8 karakter');
+  if (password.length > MAX_PASSWORD) throw new Error(`Password maksimal ${MAX_PASSWORD} karakter`);
   const salt = randomBytes(16);
   const hash = `${salt.toString('hex')}:${(await derive(password, salt, 32)).toString('hex')}`;
   const { rows } = await db.query(
@@ -21,6 +23,7 @@ export async function register(db: Db, email: string, password: string): Promise
 }
 
 export async function login(db: Db, email: string, password: string): Promise<string | null> {
+  if (password.length > MAX_PASSWORD) return null;
   const { rows } = await db.query('SELECT id, password_hash FROM users WHERE email = $1', [email.trim().toLowerCase()]);
   if (!rows[0]) return null;
   const [salt, hash] = rows[0].password_hash.split(':');

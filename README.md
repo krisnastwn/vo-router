@@ -36,6 +36,13 @@ curl http://localhost:3000/v1/audio/speech \
   -d '{"voice":"Narator","input":"Halo dunia"}' -o vo.mp3
 ```
 
+Field opsional `commercial` harus boolean (`true`/`false`); bila tidak dikirim dianggap `false`.
+
+## Catatan kuota
+
+- Kuota dicatat per pengguna. Dua pengguna (atau dua akun) yang memakai project Google yang sama dihitung terpisah, sehingga gabungannya bisa melewati jatah gratis. Pakai satu key per project dan pasang budget alert.
+- Kuota Google mengikuti bulan kalender waktu Pasifik.
+
 ## Tes
 
 ```bash

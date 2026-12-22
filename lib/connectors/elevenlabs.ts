@@ -1,11 +1,13 @@
-import { call, countChars } from './http';
+import { call, countChars, read } from './http';
 import type { Connector, Voice } from './types';
 
 const BASE = 'https://api.elevenlabs.io';
 
 export function elevenLabsConnector(fetchFn: typeof fetch = fetch): Connector {
-  const get = async (key: string, path: string) =>
-    (await call(fetchFn, 'elevenlabs', key, `${BASE}${path}`, { headers: { 'xi-api-key': key } })).json();
+  const get = async (key: string, path: string) => {
+    const res = await call(fetchFn, 'elevenlabs', key, `${BASE}${path}`, { headers: { 'xi-api-key': key } });
+    return read('elevenlabs', () => res.json());
+  };
   return {
     platform: 'elevenlabs',
     maxChunk: { size: 4500, measure: 'chars' },
@@ -33,7 +35,7 @@ export function elevenLabsConnector(fetchFn: typeof fetch = fetch): Connector {
         headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' }),
       });
-      return Buffer.from(await res.arrayBuffer());
+      return read('elevenlabs', async () => Buffer.from(await res.arrayBuffer()));
     },
     async usage(key) {
       const data = (await get(key, '/v1/user/subscription')) as { character_count: number };

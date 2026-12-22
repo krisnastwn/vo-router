@@ -2,7 +2,7 @@ import { getAccount, setKeyStatus, type Account } from './accounts';
 import { chunkText } from './chunk';
 import { ProviderError, type Connector, type Lang, type Platform } from './connectors/types';
 import type { Db } from './db';
-import { exhaust, getUsed, periodStart, release, reserve, syncUsed, type QuotaKey } from './quota';
+import { exhaust, getUsed, periodFor, release, reserve, syncUsed, type QuotaKey } from './quota';
 
 export type Candidate = { platform: Platform; voiceId: string };
 export type SkipReason = 'no_key' | 'key_rejected' | 'non_commercial' | 'unsupported_voice' | 'insufficient' | 'failed';
@@ -24,7 +24,7 @@ async function check(db: Db, conns: Connectors, input: RouteInput, c: Candidate)
 
   const limit = account.limits[bucket] ?? connector.defaultLimits[bucket] ?? 0;
   const cap = Math.floor(limit * account.safety);
-  const key: QuotaKey = { userId: input.userId, platform: c.platform, bucket, periodStart: periodStart(input.now, account.resetDay) };
+  const key: QuotaKey = { userId: input.userId, platform: c.platform, bucket, periodStart: periodFor(c.platform, input.now, account.resetDay) };
   const usage = await connector.usage?.(account.key).catch(() => undefined);
   const reported = usage?.used ?? (usage?.remaining === undefined ? undefined : limit - usage.remaining);
   if (reported !== undefined && reported > 0) await syncUsed(db, key, reported);
