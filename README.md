@@ -18,7 +18,24 @@ Tabel dibuat otomatis saat pertama dipakai.
 
 - `ENCRYPTION_KEY` jangan diganti atau hilang: API key pengguna tidak bisa dibuka tanpanya.
 - Di produksi cookie login hanya terkirim lewat HTTPS (atau `localhost`).
-- Siapa pun yang bisa membuka alamatnya bisa mendaftar.
+- Siapa pun yang bisa membuka alamatnya bisa mendaftar, kecuali `ALLOW_REGISTRATION=false`.
+
+## Deploy online (Render + Neon)
+
+1. Buat project di neon.com, salin connection string-nya (`...?sslmode=require`).
+2. Buat kunci sekali dan simpan: `openssl rand -base64 32`.
+3. Di Render: **New → Web Service**, pilih repo ini, Language **Docker**, paket Free.
+4. Isi environment variable `DATABASE_URL` dan `ENCRYPTION_KEY`, lalu deploy.
+5. Buka alamatnya, daftar akun Anda, lalu tambahkan `ALLOW_REGISTRATION=false` supaya pendaftaran tertutup.
+
+Bisa juga dijalankan di VPS:
+
+```bash
+docker build -t vo-router .
+docker run -p 3000:3000 --env-file .env.local vo-router
+```
+
+Login hanya jalan lewat HTTPS (atau `localhost`), jadi di VPS pasang reverse proxy dengan HTTPS.
 
 ## Mendapatkan API key
 

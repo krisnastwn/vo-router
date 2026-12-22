@@ -22,7 +22,10 @@ export const POST = handler(async (req) => {
   if (ip && !(await allow(store, `ip:${ip}`, 30))) throw tooMany();
   const account = `email:${email.trim().toLowerCase().slice(0, 254)}`;
   if (!(await allow(store, account, 10))) throw tooMany();
-  if (action === 'register') await register(store, email, password);
+  if (action === 'register') {
+    if (process.env.ALLOW_REGISTRATION === 'false') throw new HttpError(403, 'Pendaftaran ditutup');
+    await register(store, email, password);
+  }
   const token = await login(store, email, password);
   if (!token) throw new HttpError(401, 'Email atau password salah');
   await clearAttempts(store, account);
