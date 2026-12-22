@@ -73,6 +73,8 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await page.goto(`${BASE}/`);
     await page.getByLabel('Script').fill('Hello, this is a voice test.');
     await page.getByText(/28 characters.*will use Google/).waitFor();
+    await page.getByLabel('Platform').selectOption('google');
+    await page.getByText(/will use Google/).waitFor();
     await page.getByLabel('Expression').selectOption('calm');
     const gap = await page.evaluate(() => {
       const count = document.querySelector('.pill')!.getBoundingClientRect();

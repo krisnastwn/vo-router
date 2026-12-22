@@ -83,3 +83,13 @@ it('profiles: list, edit, delete and validate', async () => {
   await deleteProfile(db, userId, id);
   expect(await getProfile(db, userId, id)).toBeNull();
 });
+
+it('a chosen platform is the only one tried', async () => {
+  await saveAccount(db, userId, 'cartesia', { key: 'c', limits: { default: 1000 }, safety: 0.9, resetDay: 1, commercial: true });
+  const pick = (platform: 'google' | 'cartesia' | 'elevenlabs', text: string) =>
+    runGeneration(db, deps, userId, { profileId, text, commercial: false, platform });
+  expect(await pick('google', 'halo')).toMatchObject({ ok: true, platform: 'google', skips: [] });
+  // Google is full: nothing else is used, although Cartesia has room.
+  expect(await pick('google', 'a'.repeat(950))).toMatchObject({ ok: false, error: 'no_capacity', skips: [{ platform: 'google', reason: 'insufficient' }] });
+  expect(await pick('elevenlabs', 'halo')).toMatchObject({ ok: false, error: 'no_capacity', skips: [] });
+});

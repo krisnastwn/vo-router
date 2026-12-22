@@ -9,6 +9,8 @@ export type Candidate = { platform: Platform; voiceId: string };
 export type SkipReason = 'no_key' | 'key_rejected' | 'non_commercial' | 'unsupported_voice' | 'insufficient' | 'failed';
 /** `account` is set only when the platform has more than one account. */
 export type Skip = { platform: Platform; reason: SkipReason; short?: number; account?: string };
+/** The profile's voices, or only the one on the platform the user picked. */
+export const only = (candidates: Candidate[], platform?: Platform) => (platform ? candidates.filter((c) => c.platform === platform) : candidates);
 export type RouteInput = { userId: string; text: string; lang: Lang; candidates: Candidate[]; commercial: boolean; now: Date; expression?: Expression };
 export type Connectors = Record<Platform, Connector>;
 

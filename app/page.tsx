@@ -15,6 +15,10 @@ export default function Generate() {
   const [text, setText] = useState('');
   const [commercial, setCommercial] = useState(false);
   const [expression, setExpression] = useState('normal');
+  const [picked, setPicked] = useState('');
+  const voices = profiles?.find((p) => p.id === profileId)?.voices ?? [];
+  // A choice the current profile has no voice for means Auto.
+  const platform = voices.some((v) => v.platform === picked) ? picked : undefined;
   const [plan, setPlan] = useState<Preview | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState('');
@@ -34,19 +38,19 @@ export default function Generate() {
     if (!profileId || !text.trim()) return;
     let stale = false;
     const timer = setTimeout(() => {
-      api<Preview>('/api/preview', { method: 'POST', body: { profileId, text, commercial } })
+      api<Preview>('/api/preview', { method: 'POST', body: { profileId, text, commercial, platform } })
         .then((p) => { if (!stale) { setPlan(p); setError(''); } })
         .catch((e) => { if (!stale) setError(e.message); });
     }, 600);
     return () => { stale = true; clearTimeout(timer); };
-  }, [profileId, text, commercial, result]);
+  }, [profileId, text, commercial, platform, result]);
 
   async function generate() {
     setBusy(true);
     setError('');
     setResult(null);
     try {
-      setResult(await api<Result>('/api/generate', { method: 'POST', body: { profileId, text, commercial, expression } }));
+      setResult(await api<Result>('/api/generate', { method: 'POST', body: { profileId, text, commercial, expression, platform } }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -66,6 +70,13 @@ export default function Generate() {
           </select>
         </label>
         {profiles?.length === 0 && <p className="muted">No profiles yet. Add an <a href="/platforms">API key</a>, then create a <a href="/profiles">voice profile</a>.</p>}
+        <label>
+          Platform
+          <select value={platform ?? ''} onChange={(e) => setPicked(e.target.value)}>
+            <option value="">Auto (switch when quota runs out)</option>
+            {voices.map((v) => <option key={v.platform} value={v.platform}>{NAMES[v.platform]} only</option>)}
+          </select>
+        </label>
         <label>
           Expression
           <select value={expression} onChange={(e) => setExpression(e.target.value)}>

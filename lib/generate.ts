@@ -3,13 +3,13 @@ import type { Platform } from './connectors/types';
 import type { Db } from './db';
 import type { Expression } from './expressions';
 import { getProfile } from './profiles';
-import { route, type Connectors, type Skip } from './router';
+import { only, route, type Connectors, type Skip } from './router';
 
 export const MAX_CHARS = 20_000;
 const KEEP_DAYS = 7;
 
 export type Deps = { conns: Connectors; join: (chunks: Buffer[]) => Promise<Buffer>; now?: () => Date };
-export type GenerateRequest = { profileId: string; text: string; commercial: boolean; expression?: Expression };
+export type GenerateRequest = { profileId: string; text: string; commercial: boolean; expression?: Expression; platform?: Platform };
 export type GenerateResult =
   | { ok: true; id: string; platform: Platform; account?: string; units: number; skips: Skip[] }
   | { ok: false; error: 'invalid_text' | 'no_profile' | 'no_capacity'; units?: number; skips?: Skip[] };
@@ -31,7 +31,7 @@ export async function runGeneration(db: Db, deps: Deps, userId: string, req: Gen
   await purgeExpiredAudio(db, now);
 
   const result = await route(db, deps.conns, {
-    userId, text: req.text.trim(), lang: profile.lang, candidates: profile.voices, commercial: req.commercial, now, expression: req.expression,
+    userId, text: req.text.trim(), lang: profile.lang, candidates: only(profile.voices, req.platform), commercial: req.commercial, now, expression: req.expression,
   });
   if (!result.ok) return { ok: false, error: 'no_capacity', units: result.units, skips: result.skips };
 
