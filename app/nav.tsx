@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import { Logout } from './logout';
 import { ThemeToggle } from './theme';
 
-const LINKS = [['/', 'Generate'], ['/profiles', 'Voice profiles'], ['/samples', 'Voice samples'], ['/platforms', 'Platforms'], ['/history', 'History']];
+const LINKS = [['/', 'Generate'], ['/script', 'PULSE Studio'], ['/profiles', 'Voice profiles'], ['/samples', 'Voice samples'], ['/platforms', 'Platforms'], ['/history', 'History']];
 
 export function Nav() {
   const path = usePathname();

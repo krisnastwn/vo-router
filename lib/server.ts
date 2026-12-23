@@ -1,8 +1,9 @@
 import { joinAndNormalize } from './audio';
 import { connectors } from './connectors';
 import { getDb, migrate, type Db } from './db';
-import { fakeConnectors } from './fakeProviders';
+import { fakeConnectors, fakeWriter } from './fakeProviders';
 import type { Deps } from './generate';
+import { geminiWriter, type Writer } from './writer';
 
 function fakeMode(): boolean {
   if (process.env.FAKE_PROVIDERS !== '1') return false;
@@ -28,6 +29,10 @@ export function db(): Promise<Db> {
     throw error;
   });
   return cache.voDb;
+}
+
+export function writer(key: string): Writer {
+  return fakeMode() ? fakeWriter : geminiWriter(key);
 }
 
 export function deps(): Deps {

@@ -31,8 +31,12 @@ export default function Generate() {
   useEffect(() => {
     api('/api/profiles')
       .then((d) => {
+        // A script from PULSE Studio arrives here once, with a profile of its language.
+        const sent = JSON.parse(sessionStorage.getItem('vo-script') ?? 'null');
+        sessionStorage.removeItem('vo-script');
+        if (sent) setText(sent.text);
         setProfiles(d.profiles);
-        setProfileId(d.profiles[0]?.id ?? '');
+        setProfileId((d.profiles.find((p: Profile) => p.lang === sent?.lang) ?? d.profiles[0])?.id ?? '');
       })
       .catch(() => {});
   }, []);

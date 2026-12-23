@@ -49,6 +49,16 @@ Login only works over HTTPS (or `localhost`), so put an HTTPS reverse proxy in f
 | Cartesia | play.cartesia.ai, API Keys menu | no |
 | ElevenLabs | elevenlabs.io, API key with Text to Speech, Voices and User (read) permissions | no |
 
+## PULSE Studio
+
+The **PULSE Studio** page writes scripts for 30–60 second Shorts in five segments: Provoke, Uncertainty,
+Lock, Satisfy and Echo. It suggests 10 hooks, checks the script while you edit it (timings are estimates
+at 2.5 words per second) and sends it to voice-over.
+
+It needs your own Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey); the key is
+stored encrypted. Check Google's limits for your plan. The model is `gemini-flash-latest`; set
+`GEMINI_MODEL` to use another. Check facts before publishing: the writer can be wrong.
+
 ## API
 
 ```bash

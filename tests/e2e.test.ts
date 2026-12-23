@@ -153,6 +153,30 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await page.getByText('1. Work').waitFor();
     await shot('7-phone');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.goto(`${BASE}/script`);
+    await page.getByLabel('Gemini API key').fill('SECRET-gemini');
+    await page.getByRole('button', { name: 'Save key' }).click();
+    await page.getByText('Gemini key saved.').waitFor();
+    await page.getByLabel('Topic').fill('Paus biru');
+    await page.getByRole('button', { name: 'Suggest 10 hooks' }).click();
+    await page.getByRole('button', { name: /Sample hook 2/ }).click();
+    await page.getByRole('button', { name: 'Write script' }).click();
+    await expect.poll(() => page.getByLabel(/Provoke/).inputValue()).toBe('Sample hook 2');
+    await page.getByText('OK · No like or subscribe request').waitFor();
+    await page.getByLabel(/Echo/).fill('Jangan lupa subscribe');
+    await page.getByText('Fix · No like or subscribe request').waitFor();
+    await page.getByLabel(/Echo/).fill('Lalu siapa yang menang?');
+    await shot('12-pulse');
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot('13-pulse-phone');
+    await page.getByRole('link', { name: 'History' }).click();
+    await page.getByRole('link', { name: 'PULSE Studio' }).click();
+    await expect.poll(() => page.getByLabel(/Echo/).inputValue()).toBe('Lalu siapa yang menang?');
+    await page.getByRole('button', { name: 'Use for voice-over' }).click();
+    await page.waitForURL(`${BASE}/`);
+    await expect.poll(() => page.getByLabel('Script').inputValue()).toMatch(/^Sample hook 2\n[\s\S]*menang\?$/);
     expect(errors).toEqual([]);
 
     const foreign = await fetch(`${BASE}/api/auth`, {

@@ -3,6 +3,16 @@ import { PLATFORMS } from './connectors';
 import { countChars } from './connectors/http';
 import type { Connector, Platform } from './connectors/types';
 import type { Connectors } from './router';
+import type { Writer } from './writer';
+
+/** Stands in for Gemini in browser tests. */
+export const fakeWriter: Writer = async (prompt) => {
+  const beat = 'Ini satu kejutan kecil yang membuat kamu tetap menonton sampai habis';
+  const hook = /provoke segment, unchanged: (.+)/.exec(prompt)?.[1] ?? 'Sample hook 1';
+  return prompt.includes('10 opening hooks')
+    ? { hooks: Array.from({ length: 10 }, (_, i) => `Sample hook ${i + 1}`) }
+    : { provoke: hook, uncertainty: beat, lock: [beat, beat, beat, beat, beat], satisfy: beat, echo: 'Lalu apa?' };
+};
 
 /** Fake connectors for browser tests: they return a short tone and call no platform. */
 export function fakeConnectors(): Connectors {

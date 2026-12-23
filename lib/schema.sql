@@ -92,3 +92,10 @@ CREATE TABLE IF NOT EXISTS custom_providers (
   PRIMARY KEY (user_id, id)
 );
 ALTER TABLE custom_providers ENABLE ROW LEVEL SECURITY
+;
+-- The key of the service that writes scripts (Gemini).
+CREATE TABLE IF NOT EXISTS writer_keys (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  key_enc text NOT NULL
+);
+ALTER TABLE writer_keys ENABLE ROW LEVEL SECURITY
