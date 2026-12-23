@@ -1,1 +1,1 @@
-export function render(folder: string, log?: (message: string) => void): Promise<string>;
+export function render(folder: string, options?: { log?: (message: string) => void; key?: string; fetchFn?: typeof fetch }): Promise<string>;

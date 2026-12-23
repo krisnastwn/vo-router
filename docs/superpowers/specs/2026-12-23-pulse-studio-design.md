@@ -66,3 +66,13 @@ Reusing other people's footage can draw copyright claims and block monetisation.
   each continuing where it left off. Clip sound is dropped.
 - 1080x1920, 30 fps: a 3:4 centre crop over a blurred fill, captions of up to 3 words with the
   spoken word highlighted. Word times are estimates (no speech recognition).
+
+## Stage 3 decisions (builder's calls)
+
+- `renderer/sources.command` searches YouTube (words from the user, or suggested by Gemini from
+  `script.txt`), lists 5 results, and downloads up to 3 picks (or pasted YouTube links) into `clips/`,
+  video only, 1080p at most. Uses `yt-dlp` from Homebrew.
+- Matching uses Gemini instead of a local CLIP model: scene changes are found with ffmpeg, one small
+  frame per scene (60 at most) is sent with the script lines, and Gemini picks one per shot.
+- The key is read from `GEMINI_API_KEY` or `~/.pulse-gemini-key` (asked once, mode 600).
+  Without a key, or if Gemini fails, clips are used in name order as in stage 2.

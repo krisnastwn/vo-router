@@ -79,6 +79,22 @@ Put these in one folder:
 Then double-click `renderer/render.command`, drag the folder into the window and press Enter.
 If macOS blocks it the first time, allow it under System Settings → Privacy & Security.
 
+### Source videos from YouTube
+
+```bash
+brew install yt-dlp
+```
+
+Double-click `renderer/sources.command`, drag your project folder in, then type search words or paste a
+link (Enter alone suggests words from `script.txt`). Pick up to 3 videos; they are saved in `clips/`.
+
+With a Gemini API key, `render.command` looks for scene changes and lets Gemini choose a scene for each
+shot; small frames from your clips are sent to Google for this. It asks for the key once and keeps it in
+`~/.pulse-gemini-key` (delete that file to remove it). Without a key, clips are used in name order.
+
+Videos from YouTube belong to their owners. Reusing them can draw copyright claims and cost you
+monetisation, and downloading is against YouTube's terms unless you have permission.
+
 Cut and caption times are estimated from the text and the pauses in the voice, so check the result.
 Clip sound is not kept. Use footage you have the right to use.
 

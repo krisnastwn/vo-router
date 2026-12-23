@@ -4,9 +4,10 @@ import { execFile } from 'node:child_process';
 import { copyFile, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
-import { createInterface } from 'node:readline/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { ask, geminiKey } from './gemini.mjs';
+import { matchScenes } from './match.mjs';
 import { beatTimes, captions, shots, toAss } from './plan.mjs';
 
 const run = promisify(execFile);
@@ -59,7 +60,9 @@ const FILTER = (seconds) =>
   '[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=8:2,scale=1080:1920[bg];' +
   '[b]scale=1080:1440:force_original_aspect_ratio=increase,crop=1080:1440[fg];[bg][fg]overlay=0:240,setsar=1,format=yuv420p';
 
-export async function render(folder, log = () => {}) {
+const isImage = (file) => IMAGE.includes(extname(file).toLowerCase());
+
+export async function render(folder, { log = () => {}, key = '', fetchFn = fetch } = {}) {
   const dir = resolve(folder);
   const { audio, lines, clips } = await inputs(dir);
   if (!/ ass /.test((await tool('ffmpeg', ['-hide_banner', '-filters'])).stdout)) {
@@ -74,19 +77,30 @@ export async function render(folder, log = () => {}) {
     const lengths = new Map();
     const used = new Map();
     const parts = [];
+    let matched;
+    if (key) {
+      // What is being said during each shot: the line its middle falls in.
+      const texts = cuts.map((cut) => lines[times.findIndex((t) => (cut.start + cut.end) / 2 < t.end)] ?? lines.at(-1));
+      try {
+        matched = await matchScenes({ key, clips, texts, work, tool, duration, isImage, fetchFn, log });
+      } catch (error) {
+        log(`Matching did not work, using the clips in name order. ${error.message}`);
+      }
+    }
     for (const [i, cut] of cuts.entries()) {
       const frames = Math.round(cut.end * FPS) - Math.round(cut.start * FPS);
       if (frames < 1) continue;
-      const clip = clips[i % clips.length];
+      const clip = matched?.[i].clip ?? clips[i % clips.length];
       const seconds = frames / FPS;
       let source;
-      if (IMAGE.includes(extname(clip).toLowerCase())) {
+      if (isImage(clip)) {
         source = ['-loop', '1', '-framerate', String(FPS), '-i', clip];
       } else {
         if (!lengths.has(clip)) lengths.set(clip, await duration(clip));
         const length = lengths.get(clip);
         // Carry on where this clip was left, or start over when it has too little left.
-        const from = (used.get(clip) ?? 0) + seconds <= length ? (used.get(clip) ?? 0) : 0;
+        const next = (used.get(clip) ?? 0) + seconds <= length ? (used.get(clip) ?? 0) : 0;
+        const from = matched ? Math.max(0, Math.min(matched[i].from, length - seconds)) : next;
         used.set(clip, from + seconds);
         source = [...(length < seconds ? ['-stream_loop', '-1'] : []), '-ss', from.toFixed(3), '-i', clip];
       }
@@ -111,12 +125,10 @@ export async function render(folder, log = () => {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let folder = process.argv[2];
   if (!folder) {
-    const ask = createInterface({ input: process.stdin, output: process.stdout });
-    folder = (await ask.question('Folder with the voice-over, script.txt and clips: ')).trim().replace(/^"|"$/g, '');
-    ask.close();
+    folder = (await ask('Folder with the voice-over, script.txt and clips: ')).replace(/^"|"$/g, '');
   }
   try {
-    console.log(`Done: ${await render(folder, console.log)}`);
+    console.log(`Done: ${await render(folder, { log: console.log, key: await geminiKey() })}`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
