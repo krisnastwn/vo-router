@@ -53,3 +53,16 @@ Video handling, reference-video analysis, content calendar, performance analysis
 ## Risk for stage 3
 
 Reusing other people's footage can draw copyright claims and block monetisation.
+
+## Stage 2 decisions (builder's calls)
+
+- `renderer/` is a Node program with no dependencies, using the PC's ffmpeg. Input is one folder:
+  one audio file, `script.txt` (one beat per line, downloaded from PULSE Studio) and video or image
+  clips, in the folder or in `clips/`. Output is `output.mp4` in that folder. The PC is a Mac:
+  `render.command` is double-clicked and the folder dragged into its window. Captions need libass,
+  which on Homebrew is in `ffmpeg-full`, not `ffmpeg`.
+- Beat times are shared out by text length, then moved to a pause in the voice within 0.8 s.
+- A new shot starts on every beat; beats over 6 s are split. Clips are used in name order, in turn,
+  each continuing where it left off. Clip sound is dropped.
+- 1080x1920, 30 fps: a 3:4 centre crop over a blurred fill, captions of up to 3 words with the
+  spoken word highlighted. Word times are estimates (no speech recognition).

@@ -59,6 +59,29 @@ It needs your own Gemini API key from [Google AI Studio](https://aistudio.google
 stored encrypted. Check Google's limits for your plan. The model is `gemini-flash-latest`; set
 `GEMINI_MODEL` to use another. Check facts before publishing: the writer can be wrong.
 
+## Making the video (on your Mac)
+
+`renderer/` turns one folder into `output.mp4`: 1080x1920, a new shot on every line of the script,
+captions that highlight the spoken word, and your voice-over.
+
+Install once ([Homebrew](https://brew.sh) first):
+
+```bash
+brew install node ffmpeg-full
+```
+
+Put these in one folder:
+
+- the voice-over (`vo.mp3` from the Generate page),
+- `script.txt` (**Download script.txt** on PULSE Studio; one line per beat),
+- your videos or images, in the folder or in a `clips` folder inside it (used in name order).
+
+Then double-click `renderer/render.command`, drag the folder into the window and press Enter.
+If macOS blocks it the first time, allow it under System Settings → Privacy & Security.
+
+Cut and caption times are estimated from the text and the pauses in the voice, so check the result.
+Clip sound is not kept. Use footage you have the right to use.
+
 ## API
 
 ```bash

@@ -67,6 +67,15 @@ export default function Studio() {
     router.push('/');
   }
 
+  // One beat per line, which is what the renderer cuts on.
+  function download() {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([fullText(script!) + '\n'], { type: 'text/plain' }));
+    link.download = 'script.txt';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
   const ready = saved && brief.topic.trim() && !busy;
 
   return (
@@ -144,7 +153,10 @@ export default function Studio() {
             {checkScript(script).map((c) => <li key={c.id} className={c.ok ? 'good' : 'todo'}>{c.ok ? 'OK' : 'Fix'} · {c.label}</li>)}
           </ul>
           <p className="muted">Timings are estimates. Check the facts before you publish.</p>
-          <div className="actions"><button disabled={!fullText(script)} onClick={send}>Use for voice-over</button></div>
+          <div className="actions head">
+            <button className="plain" disabled={!fullText(script)} onClick={download}>Download script.txt</button>
+            <button disabled={!fullText(script)} onClick={send}>Use for voice-over</button>
+          </div>
         </section>
       )}
     </>

@@ -1,4 +1,5 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -174,6 +175,11 @@ describe.runIf(process.env.E2E === '1')('web flow', () => {
     await page.getByRole('link', { name: 'History' }).click();
     await page.getByRole('link', { name: 'PULSE Studio' }).click();
     await expect.poll(() => page.getByLabel(/Echo/).inputValue()).toBe('Lalu siapa yang menang?');
+    const saving = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download script.txt' }).click();
+    const file = await saving;
+    expect(file.suggestedFilename()).toBe('script.txt');
+    expect(readFileSync(await file.path(), 'utf8').split('\n')[0]).toBe('Sample hook 2');
     await page.getByRole('button', { name: 'Use for voice-over' }).click();
     await page.waitForURL(`${BASE}/`);
     await expect.poll(() => page.getByLabel('Script').inputValue()).toMatch(/^Sample hook 2\n[\s\S]*menang\?$/);
