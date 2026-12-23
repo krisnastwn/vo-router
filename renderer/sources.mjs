@@ -11,10 +11,11 @@ const run = promisify(execFile);
 
 async function ytdlp(args) {
   try {
-    return (await run(process.env.YTDLP || 'yt-dlp', args, { maxBuffer: 64 * 1024 * 1024 })).stdout;
+    // yt-dlp needs a JavaScript engine for YouTube and only looks for deno unless told: Node is already here.
+    return (await run(process.env.YTDLP || 'yt-dlp', ['--js-runtimes', `node:${process.execPath}`, ...args], { maxBuffer: 64 * 1024 * 1024 })).stdout;
   } catch (error) {
-    if (error.code === 'ENOENT') throw new Error('yt-dlp was not found. Run: brew install yt-dlp');
-    throw new Error(`yt-dlp failed: ${String(error.stderr || error.message).trim().slice(-600)}\nIf it keeps failing, run: brew upgrade yt-dlp`);
+    if (error.code === 'ENOENT') throw new Error('yt-dlp was not found. See the README, or run: brew install yt-dlp');
+    throw new Error(`yt-dlp failed: ${String(error.stderr || error.message).trim().slice(-600)}\nIf it keeps failing, update it: yt-dlp -U (or: brew upgrade yt-dlp)`);
   }
 }
 

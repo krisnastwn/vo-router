@@ -85,6 +85,13 @@ If macOS blocks it the first time, allow it under System Settings → Privacy & 
 brew install yt-dlp
 ```
 
+On an Intel Mac, Homebrew may build this from source, which takes very long. Stop it with Ctrl+C and
+download the ready-made program instead (it uses the Node you already have):
+
+```bash
+curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos -o /usr/local/bin/yt-dlp && chmod +x /usr/local/bin/yt-dlp
+```
+
 Double-click `renderer/sources.command`, drag your project folder in, then type search words or paste a
 link (Enter alone suggests words from `script.txt`). Pick up to 3 videos; they are saved in `clips/`.
 

@@ -81,6 +81,7 @@ if (args.includes('-J')) console.log(JSON.stringify({ entries: [{ id: 'abc', tit
     await download('https://www.youtube.com/watch?v=abc', dir);
     const calls = readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
     expect(calls[0]).toContain('ytsearch5:blue whale');
+    expect(calls[0].slice(0, 2)).toEqual(['--js-runtimes', `node:${process.execPath}`]);
     expect(calls[1].slice(-2)).toEqual(['--', 'https://www.youtube.com/watch?v=abc']);
     expect(existsSync(join(dir, 'clips'))).toBe(true);
     rmSync(dir, { recursive: true });
