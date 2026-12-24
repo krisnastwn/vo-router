@@ -1,7 +1,7 @@
 #!/bin/bash
 # macOS: double-click, then drag the project folder into the window and press Enter.
 # Homebrew's ffmpeg-full (needed for captions) is not on PATH by itself.
-export PATH="/opt/homebrew/opt/ffmpeg-full/bin:/usr/local/opt/ffmpeg-full/bin:$PATH:/opt/homebrew/bin:/usr/local/bin"
+export PATH="$HOME/.pulse/bin:/opt/homebrew/opt/ffmpeg-full/bin:/usr/local/opt/ffmpeg-full/bin:$PATH:/opt/homebrew/bin:/usr/local/bin"
 here="$(cd "$(dirname "$0")" && pwd)"
 folder="$1"
 if [ -z "$folder" ]; then

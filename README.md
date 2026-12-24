@@ -70,6 +70,13 @@ Install once ([Homebrew](https://brew.sh) first):
 brew install node ffmpeg-full
 ```
 
+On an Intel Mac, Homebrew may build `ffmpeg-full` from source for hours. Skip it and run this instead,
+which downloads a ready-made ffmpeg into `~/.pulse/bin`:
+
+```bash
+bash renderer/setup-intel-mac.sh
+```
+
 Put these in one folder:
 
 - the voice-over (`vo.mp3` from the Generate page),
